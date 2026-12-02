@@ -76,8 +76,8 @@ The game is paused while the menu is open.
   which also happens on the real console): inside the game's windows (talk,
   menus, shops) the whole window is shown, old or new.
 - Audio: master volume and separate volumes for CD music, chip music, sound
-  effects and voices; Chip filter (on by default) removes the harsh hiss the
-  sound chip makes on high notes (turn it Off for the raw sound).
+  effects and voices; Chip filter (off by default: the chip sounds as in the
+  original) removes the harsh hiss the sound chip makes on high notes.
 - Controls: keyboard and controller buttons, controller layout.
 - Gameplay: Skip intro (start straight at the title menu) and Pause in
   background (on by default: the game pauses while the window is not in

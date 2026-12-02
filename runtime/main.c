@@ -439,6 +439,7 @@ static PaceClock g_pace; /* the window's single clock (app/pacing.h) */
 static struct {
     char notes[1200];
     long stalls;
+    long stall_frame[8]; /* the frames of the first stalls (printed at the end: tests) */
 } g_audio_rec;
 
 static void audio_note(const char *what, long frame)
@@ -932,6 +933,8 @@ static int SDLCALL emu_thread(void *data)
                 SDL_AddAtomicInt(&g_emu.started, 1);
             } else {
                 window_stalled = 1;
+                if (g_audio_rec.stalls < 8)
+                    g_audio_rec.stall_frame[g_audio_rec.stalls] = g_emu.frames_done;
                 if (g_audio_rec.stalls++ == 0 || g_emu.frames_done % 600 == 0)
                     audio_note("window", g_emu.frames_done);
                 next_frame = SDL_GetTicksNS();
@@ -2019,7 +2022,7 @@ static int run_launcher(SDL_AudioStream *audio, LauncherOptions *o, const char *
     snprintf(sfx_path, sizeof(sfx_path), "%slauncher_sfx.bin", dir);
     int capturing = 0;
     if (launcher_sfx_load(sfx_path, &snd) == 0)
-        printf("Launcher: efeitos do Ys lidos de %s.\n", sfx_path);
+        printf("Launcher: Ys effects read from %s.\n", sfx_path);
     else
         capturing = launcher_capture_start(&cap, cue, launcher_sfx_numbers, 3) == 0;
 
@@ -2687,7 +2690,27 @@ int main(int argc, char **argv)
     SDL_AudioStream *audio = NULL;
     if (!turbo && SDL_InitSubSystem(SDL_INIT_AUDIO)) {
         SDL_AudioSpec spec = { SDL_AUDIO_S16, 2, PSG_SAMPLE_RATE };
-        audio = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, NULL, NULL);
+        /* PCE_AUDIO_DEVICE=RATE:FORMAT (e.g. 192000:S32, with SDL_AUDIO_DRIVER=disk): opens the device in that format
+         * and binds the stream to it, like a Windows device set to another format (the stream converts); for tests */
+        const char *dev_env = getenv("PCE_AUDIO_DEVICE");
+        if (dev_env && *dev_env) {
+            SDL_AudioSpec dev = { SDL_AUDIO_S16, 2, atoi(dev_env) };
+            const char *f = strchr(dev_env, ':');
+            if (f && strcmp(f + 1, "S32") == 0)
+                dev.format = SDL_AUDIO_S32;
+            else if (f && strcmp(f + 1, "F32") == 0)
+                dev.format = SDL_AUDIO_F32;
+            SDL_AudioDeviceID id = SDL_OpenAudioDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &dev);
+            if (id) {
+                audio = SDL_CreateAudioStream(&spec, &dev);
+                if (audio && !SDL_BindAudioStream(id, audio)) {
+                    SDL_DestroyAudioStream(audio);
+                    audio = NULL;
+                }
+            }
+        } else {
+            audio = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, NULL, NULL);
+        }
         if (audio) {
             queue_silence(audio, AUDIO_RESERVE_FRAMES);
             SDL_ResumeAudioStreamDevice(audio);
@@ -3560,6 +3583,12 @@ int main(int argc, char **argv)
     if (audio && have_rom)
         printf("Sound: the queue ran dry %d time(s) and overflowed %d time(s); the console waited for the queue %d time(s).\n",
                g_emu.audio_underruns, g_emu.audio_overflows, g_emu.audio_holds);
+    if (have_rom) { /* the console went on without the window (no signal for 35 ms): the window skipped frames */
+        printf("Window stalled %ld time(s)", g_audio_rec.stalls);
+        for (long i = 0; i < g_audio_rec.stalls && i < 8; i++)
+            printf("%s%ld", i ? " " : ", on frames ", g_audio_rec.stall_frame[i]);
+        printf(".\n");
+    }
 
     printf("Window closed after %ld frames.\n", have_rom ? frames_done : frame);
     if (g_game_t0) /* without the program's startup (real-time tests) */

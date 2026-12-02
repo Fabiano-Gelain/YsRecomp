@@ -140,6 +140,8 @@ natively on PC (Windows). The generated C mimics the CPU instruction by instruct
   new session (only if `--interp-log` shows missing code): `pce_trace --frame --coverage FILE.txt --input <session>
   [--bram <save>] [--bios ...] <cue> <frames> x.ppm`. What falls to the interpreter: `ys_trace ... --interp-log FILE`.
 - Variables: `PCE_CD_LOG=1` (SCSI commands, ADPCM fade and rate), `PCE_AUDIO_LOG=1` (sound queue failures),
+  `PCE_AUDIO_DEVICE=RATE:FORMAT` (e.g. `192000:S32`; with `SDL_AUDIO_DRIVER=disk` and `SDL_AUDIO_DISK_OUTPUT_FILE`,
+  records what a device in that format would get: tests of the sound conversion),
   `PCE_RING_LOG=FILE` (sprites that vanish around shrunk windows; the windows come from the game, `app/ys_windows.c`).
 
 ## Code conventions

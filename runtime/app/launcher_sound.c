@@ -53,7 +53,7 @@ static int run_capture(LauncherCapture *c)
     p->mix.psg_music = 0.0f;
     p->mix.psg_sfx = MIX_MEDNAFEN_PSG;
     p->mix.adpcm = p->mix.cdda = 0.0f;
-    p->mix.chip_filter = 1;
+    p->mix.chip_filter = 0; /* like the game's default (chip_filter=0) */
     long f = 0, ready = -1;
     uint8_t tables[2] = { 0, 0 };
     for (; f < CAP_MAX_FRAMES && !SDL_GetAtomicInt(&c->cancel); f++) {
@@ -268,7 +268,8 @@ void launcher_sound_free(LauncherSound *s)
     s->playing = -1;
 }
 
-static const char k_magic[8] = { 'Y', 'S', 'L', 'S', 'F', 'X', '2', 0 }; /* 2: with the chip filter */
+/* 3: the raw chip (chip_filter=0, the default since issue #1); 2 had the chip filter: recorded again */
+static const char k_magic[8] = { 'Y', 'S', 'L', 'S', 'F', 'X', '3', 0 };
 
 int launcher_sfx_save(const char *path, const LauncherCapture *c)
 {

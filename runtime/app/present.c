@@ -265,6 +265,104 @@ static void crt_apply(Presenter *p, SDL_Renderer *r, SDL_Texture *shown, const S
         draw_bloom(p, r, shown, shown_src, dst, bright);
 }
 
+/* One pass of the blur: adds k copies of src (k = pixels of the image per game pixel along the pass), each moved by
+ * one pixel and weighted 1/k, into the target (already cleared to opaque black). Along the edges the missing pixels
+ * repeat the edge (the edge column/row stretched over them), so the border does not darken. */
+static void soften_pass(SDL_Renderer *r, SDL_Texture *t, const SDL_FRect *src, int k, int across)
+{
+    float W = src->w, H = src->h;
+    SDL_SetTextureColorModFloat(t, 1.0f / (float)k, 1.0f / (float)k, 1.0f / (float)k);
+    for (int i = 0; i < k; i++) {
+        int o = i - k / 2; /* the image moved o pixels: from -k/2 to k/2 - 1 */
+        float a = (float)(o < 0 ? -o : o);
+        if (across) {
+            /* the copied part */
+            SDL_FRect s = { src->x + (o < 0 ? a : 0), src->y, W - a, H };
+            SDL_FRect d = { o > 0 ? a : 0, 0, W - a, H };
+            SDL_RenderTexture(r, t, &s, &d);
+            if (a > 0) { /* the uncovered strip: the edge column stretched */
+                SDL_FRect se = { o < 0 ? src->x + W - 1 : src->x, src->y, 1, H };
+                SDL_FRect de = { o < 0 ? W - a : 0, 0, a, H };
+                SDL_RenderTexture(r, t, &se, &de);
+            }
+        } else {
+            SDL_FRect s = { src->x, src->y + (o < 0 ? a : 0), W, H - a };
+            SDL_FRect d = { 0, o > 0 ? a : 0, W, H - a };
+            SDL_RenderTexture(r, t, &s, &d);
+            if (a > 0) {
+                SDL_FRect se = { src->x, o < 0 ? src->y + H - 1 : src->y, W, 1 };
+                SDL_FRect de = { 0, o < 0 ? H - a : 0, W, a };
+                SDL_RenderTexture(r, t, &se, &de);
+            }
+        }
+    }
+    SDL_SetTextureColorModFloat(t, 1.0f, 1.0f, 1.0f);
+}
+
+static SDL_Texture *soft_texture(SDL_Renderer *r, int w, int h)
+{
+    /* float colors: the 4 + 4 additions of quarters would lose up to 2 levels per channel in 8 bits. In the sRGB
+     * color space like the other textures (a float texture is linear by default: the colors came out darker) */
+    SDL_PropertiesID props = SDL_CreateProperties();
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_FORMAT_NUMBER, SDL_PIXELFORMAT_RGBA64_FLOAT);
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_ACCESS_NUMBER, SDL_TEXTUREACCESS_TARGET);
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_WIDTH_NUMBER, w);
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_HEIGHT_NUMBER, h);
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_COLORSPACE_NUMBER, SDL_COLORSPACE_SRGB);
+    SDL_Texture *t = SDL_CreateTextureWithProperties(r, props);
+    SDL_DestroyProperties(props);
+    if (!t)
+        t = SDL_CreateTexture(r, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, w, h);
+    return t;
+}
+
+/* Smooth filter on an image kx x ky times larger than the game's (each game pixel a kx x ky block, moved by fractions
+ * of a pixel with smooth motion). The linear filter alone would only blur the block edges (a quarter of a pixel at 4x)
+ * and the image would look sharp. The bilinear filter of the game-size image is the blocks blurred by one game pixel
+ * (a box of kx x ky) and then interpolated; so: blur across, blur down, and the caller draws the result with the
+ * linear filter. The moved parts keep their positions (smooth motion stays). Returns the texture to draw (src becomes
+ * its whole area), or NULL if the textures could not be made (the caller draws as before). */
+static SDL_Texture *soften(Presenter *p, SDL_Renderer *r, SDL_Texture *t, SDL_FRect *src, int kx, int ky)
+{
+    int w = (int)src->w, h = (int)src->h;
+    if (!p->soft_a || !p->soft_b || p->soft_w != w || p->soft_h != h) {
+        if (p->soft_a)
+            SDL_DestroyTexture(p->soft_a);
+        if (p->soft_b)
+            SDL_DestroyTexture(p->soft_b);
+        p->soft_a = soft_texture(r, w, h);
+        p->soft_b = soft_texture(r, w, h);
+        p->soft_w = w;
+        p->soft_h = h;
+    }
+    if (!p->soft_a || !p->soft_b)
+        return NULL;
+    /* colors added; alpha left at the clear's (the frame's pixels come with alpha 0, see present_draw) */
+    SDL_BlendMode add = SDL_ComposeCustomBlendMode(SDL_BLENDFACTOR_ONE, SDL_BLENDFACTOR_ONE, SDL_BLENDOPERATION_ADD,
+                                                   SDL_BLENDFACTOR_ZERO, SDL_BLENDFACTOR_ONE, SDL_BLENDOPERATION_ADD);
+    SDL_Texture *target = SDL_GetRenderTarget(r);
+    SDL_SetRenderDrawColor(r, 0, 0, 0, 255);
+    SDL_SetTextureScaleMode(t, SDL_SCALEMODE_NEAREST);
+    SDL_SetTextureBlendMode(t, add);
+    SDL_SetRenderTarget(r, p->soft_a);
+    SDL_RenderClear(r);
+    soften_pass(r, t, src, kx, 1);
+    SDL_SetTextureBlendMode(t, SDL_BLENDMODE_NONE);
+    SDL_FRect whole = { 0, 0, (float)w, (float)h };
+    SDL_SetTextureScaleMode(p->soft_a, SDL_SCALEMODE_NEAREST);
+    SDL_SetTextureBlendMode(p->soft_a, add);
+    SDL_SetRenderTarget(r, p->soft_b);
+    SDL_RenderClear(r);
+    soften_pass(r, p->soft_a, &whole, ky, 0);
+    SDL_SetTextureBlendMode(p->soft_a, SDL_BLENDMODE_NONE);
+    SDL_SetRenderTarget(r, target);
+    SDL_SetTextureScaleMode(p->soft_b, SDL_SCALEMODE_LINEAR);
+    SDL_SetTextureBlendMode(p->soft_b, SDL_BLENDMODE_NONE);
+    SDL_SetTextureAlphaModFloat(p->soft_b, 1.0f);
+    *src = whole;
+    return p->soft_b;
+}
+
 void present_draw(Presenter *p, SDL_Renderer *r, SDL_Texture *frame, int w, int h, int sub, int divider,
                   const VideoSettings *v)
 {
@@ -283,7 +381,11 @@ void present_draw(Presenter *p, SDL_Renderer *r, SDL_Texture *frame, int w, int 
     SDL_SetTextureAlphaModFloat(frame, 1.0f);
     SDL_Texture *shown = frame; /* what was drawn in dst (and is added back in the CRT) */
     const SDL_FRect *shown_src = &src;
-    if (v->smooth || v->integer_scale) {
+    SDL_Texture *soft = v->smooth && sub > 1 ? soften(p, r, frame, &src, sub, sub) : NULL;
+    if (soft) { /* Smooth with smooth motion: the 4x image blurred by one game pixel (src is now its whole area) */
+        SDL_RenderTexture(r, soft, &src, &dst);
+        shown = soft;
+    } else if (v->smooth || v->integer_scale) {
         SDL_SetTextureScaleMode(frame, v->smooth ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
         SDL_RenderTexture(r, frame, &src, &dst);
     } else {
@@ -345,14 +447,20 @@ void present_draw_canvas(Presenter *p, SDL_Renderer *r, SDL_Texture *canvas, int
     SDL_FRect src = { 0, 0, (float)(w * kx), (float)(h * ky) };
     SDL_FRect dst = { (float)d.x, (float)d.y, (float)d.w, (float)d.h };
     /* Integer scale: same size; Sharp: the image upscaled by integers, downscaled with a linear filter; Smooth:
-     * bilinear from the 4x image */
-    SDL_SetTextureScaleMode(canvas, v->integer_scale && !v->smooth ? SDL_SCALEMODE_NEAREST : SDL_SCALEMODE_LINEAR);
-    SDL_SetTextureBlendMode(canvas, SDL_BLENDMODE_NONE);
-    SDL_SetTextureAlphaModFloat(canvas, 1.0f);
-    SDL_RenderTexture(r, canvas, &src, &dst);
+     * the kx x ky image blurred by one game pixel, then linear (soften: the bilinear filter of the game-size image) */
+    SDL_Texture *shown = canvas;
+    if (v->smooth && (kx > 1 || ky > 1)) {
+        SDL_Texture *soft = soften(p, r, canvas, &src, kx, ky);
+        if (soft)
+            shown = soft;
+    }
+    SDL_SetTextureScaleMode(shown, v->integer_scale && !v->smooth ? SDL_SCALEMODE_NEAREST : SDL_SCALEMODE_LINEAR);
+    SDL_SetTextureBlendMode(shown, SDL_BLENDMODE_NONE);
+    SDL_SetTextureAlphaModFloat(shown, 1.0f);
+    SDL_RenderTexture(r, shown, &src, &dst);
     p->mask_x = dst.x;
     p->mask_y = dst.y;
-    crt_apply(p, r, canvas, &src, &dst, h, v, &p->lines, &p->lines_h, p->mask_x, p->mask_y);
+    crt_apply(p, r, shown, &src, &dst, h, v, &p->lines, &p->lines_h, p->mask_x, p->mask_y);
 }
 
 /* CRT on the layer: lines at its scale (h lines), the grille continuing the image's, and the added brightness */
@@ -488,6 +596,10 @@ void present_free(Presenter *p)
         SDL_DestroyTexture(p->over_lines);
     if (p->big)
         SDL_DestroyTexture(p->big);
+    if (p->soft_a)
+        SDL_DestroyTexture(p->soft_a);
+    if (p->soft_b)
+        SDL_DestroyTexture(p->soft_b);
     if (p->lines)
         SDL_DestroyTexture(p->lines);
     if (p->mask)

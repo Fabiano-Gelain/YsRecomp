@@ -45,6 +45,11 @@ typedef struct Presenter {
     SDL_Texture *lay, *lay_big; /* transparent layer (present_layer): at the final size; upscaled by integers */
     int lay_w, lay_h, lay_big_w, lay_big_h;
     SDL_Texture *lay_lines; /* CRT scanline profile of the transparent layer */
+    /* Smooth filter on an image made larger (smooth motion, crop at REDRAW_SUB): the image blurred by one game pixel,
+     * first across (soft_a), then down (soft_b); drawn with the linear filter it matches the bilinear filter of the
+     * game-size image (present.c, soften) */
+    SDL_Texture *soft_a, *soft_b;
+    int soft_w, soft_h;
     int lay_lines_h;
 } Presenter;
 

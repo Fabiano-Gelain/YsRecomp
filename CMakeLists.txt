@@ -364,6 +364,13 @@ if(PYTHON_EXE AND EXISTS "${YS_CUE}" AND EXISTS "${SYSCARD2}")
         $<TARGET_FILE:YsRecomp> 2830 2804 "${CMAKE_BINARY_DIR}/app_output/menu_chip" --
         "${YS_CUE}" --input "${CMAKE_SOURCE_DIR}/games/ys/sessions/session_20261018_184410.txt"
         --save "${CMAKE_SOURCE_DIR}/games/ys/sessions/session_20261018_184410.brm")
+    # The Smooth filter also with smooth motion (GitHub issue #2): same softness as without it, softer than Sharp
+    add_test(NAME app_smooth_filter_ys COMMAND ${PYTHON_EXE} "${CMAKE_SOURCE_DIR}/tools/app/run_smooth_filter_test.py"
+        $<TARGET_FILE:YsRecomp> 5000 "${CMAKE_BINARY_DIR}/app_output/smooth_filter" --
+        --bios "${SYSCARD2}" "${YS_CUE}" --input "${CMAKE_SOURCE_DIR}/games/ys/sessions/session_20261024_160656.txt"
+        --save "${CMAKE_SOURCE_DIR}/games/ys/sessions/session_20261024_160656.brm")
+    set_tests_properties(app_smooth_filter_ys PROPERTIES PASS_REGULAR_EXPRESSION "smooth_filter: OK"
+        FAIL_REGULAR_EXPRESSION "FAILED")
     add_test(NAME app_menu_image_ys COMMAND ${PYTHON_EXE} "${CMAKE_SOURCE_DIR}/tools/app/run_menu_under_test.py"
         $<TARGET_FILE:YsRecomp> 5100 5000 "${CMAKE_BINARY_DIR}/app_output/menu_imagem" --
         --bios "${SYSCARD2}" "${YS_CUE}" --input "${CMAKE_SOURCE_DIR}/games/ys/sessions/session_20261024_160656.txt"
@@ -833,7 +840,7 @@ set(TESTS_RECOMP recomp_disc_ys recomp_lockstep_ys recomp_lockstep_ys_nobios dia
     equip_ys1 equip_ys2 battle_ys2 equip_blue_monster_ys equip_yellow_monster_ys equip_monster_back_ys equip_list_ys
     equip_fade_bios_ys equip_ice_ys
     app_menu_image_ys app_menu_chip_ys app_hiccup_ys app_stall_ys app_stall_device_ys scroll_ys scroll_back_ys
-    app_prep_ys)
+    app_prep_ys app_smooth_filter_ys)
 set(TESTS_HISTORY cd_pop_ys motion_save_ys crop_flash_ys item_window_ys motion_intro2_ys
     motion_cave_ys motion_light_ys motion_ys motion_temple_ys gpu_window_ys)
 set(TESTS_PACKAGE app_package_ys app_launcher_ys)

@@ -5,7 +5,7 @@
  *   volume_chip_music  music played by the sound chip (PSG)
  *   volume_effects  sound effects from the sound chip
  *   volume_voices   recorded voices and effects (ADPCM)
- *   chip_filter     1 = filtered chip sound (without the treble hiss), 0 = raw as in Geargrafx
+ *   chip_filter     1 = filtered chip sound (without the treble hiss), 0 = raw as in Geargrafx (default)
  * At 100% the sound has Mednafen's balance (pce/mix.h).
  */
 #ifndef PCE_APP_VOLUME_H

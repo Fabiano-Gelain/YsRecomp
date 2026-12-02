@@ -263,3 +263,21 @@ The old single repository was split into two projects with fresh history, MIT li
 - **9.9 — Final check** (2026-11-07): a clean copy holding only what Git would get (plus the user's `roms/` and
   PCERecomp's `reference/`) builds from scratch, regenerates the Ys C and passes: PCERecomp 5/5, YsRecomp 88/88 (the
   Geargrafx-reference tests skip without the optional `gg_trace` build) and package 2/2. Nothing forbidden goes to Git.
+
+## After publishing
+
+- **GitHub issue #2 — Smooth filter with smooth motion** (2026-12-02): with smooth motion the image is assembled 4x
+  larger, so the linear filter only blurred a quarter of a pixel and Smooth looked like Sharp. Now the 4x image is
+  blurred by one game pixel across and down (in float, sRGB) before the linear filter: the same softness as the
+  bilinear filter of the game-size image, and the motion stays smooth (`present.c`, `soften`; test
+  `app_smooth_filter_ys`: sharpness 1.00 vs 0.98 without smooth motion in Fill, before 1.17 vs Sharp's 1.25).
+- **GitHub issue #1 — crackling sound** (2026-12-02, open): the conversion to other device formats (44.1-192 kHz,
+  16/32-bit, float) was checked with SDL's disk driver (`PCE_AUDIO_DEVICE`): no clicks besides the cut at exit. The
+  player's dropouts need data from their machine (device format, a recorded session's `# sound:` line). The same issue
+  said the chip music sounds different: the chip filter is now off by default (`chip_filter=0`, the raw chip as in
+  Geargrafx; also the launcher's effects, whose cache `launcher_sfx.bin` went to version 3 so the old filtered one
+  is recorded again), optional in Audio.
+- **`app_prep_ys` intermittent** (2026-12-02): about 1 run in 3, the run with `--prep-inline` skipped a few frames
+  (the window gave no signal for 35 ms, so the console went on by itself and the smooth fade carried the gap). The
+  program now prints `Window stalled N time(s), on frames ...`, and the test runs both ways again (up to 3 attempts)
+  only when the runs differ and one of them stalled from frame 600 on; a difference without such a stall still fails.

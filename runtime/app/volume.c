@@ -16,8 +16,9 @@ int volume_load(Config *cfg, AudioVolumes *vol)
     added |= load_one(cfg, "volume_chip_music", &vol->chip_music);
     added |= load_one(cfg, "volume_effects", &vol->effects);
     added |= load_one(cfg, "volume_voices", &vol->voices);
-    /* chip_filter=1 (default): filtered chip sound, without the treble hiss */
-    vol->chip_filter = config_get_int(cfg, "chip_filter", 1, 0, 1);
+    /* chip_filter=0 (default: the chip as the game sounds, like the original; players found the filtered one
+     * different, GitHub issue #1), 1 = filtered chip sound, without the treble hiss */
+    vol->chip_filter = config_get_int(cfg, "chip_filter", 0, 0, 1);
     if (!config_get(cfg, "chip_filter", NULL)) {
         config_set_int(cfg, "chip_filter", vol->chip_filter);
         added = 1;

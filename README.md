@@ -61,7 +61,8 @@ Geargrafx emulator. The PC-side extras are drawn on top of the game without chan
 
 **Sound and controls**
 - Separate volumes for CD music, chip music, effects and voices, plus master.
-- **Chip filter**: removes the harsh aliasing hiss of the sound chip on high notes (turn it off for the raw sound).
+- **Chip filter** (off by default, the chip sounds as in the original): removes the harsh aliasing hiss of the sound
+  chip on high notes.
 - **Controllers** (XInput and any controller Windows recognizes) and keyboard, with remappable buttons and two
   controller layouts.
 
