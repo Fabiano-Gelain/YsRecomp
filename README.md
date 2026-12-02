@@ -68,8 +68,10 @@ Geargrafx emulator. The PC-side extras are drawn on top of the game without chan
 
 ## How to play
 
-1. Download `YsRecomp.zip` from the [Releases](https://github.com/Fabiano-Gelain/YsRecomp/releases) page and unzip it
-   anywhere (no installation; Windows 10 or 11, 64-bit).
+1. Download **[YsRecomp 1.1](https://github.com/Fabiano-Gelain/YsRecomp/releases/download/v1.1/YsRecomp.zip)**
+   ([what's new](https://github.com/Fabiano-Gelain/YsRecomp/releases/tag/v1.1); all versions on the
+   [Releases](https://github.com/Fabiano-Gelain/YsRecomp/releases) page) and unzip it anywhere (no installation;
+   Windows 10 or 11, 64-bit). Updating from 1.0: unzip over the old folder; your settings and saves are kept.
 2. Make a BIN/CUE image of **Ys Book I & II (USA)** from your own disc: one `.cue` and its `.bin` file(s) in one
    folder (for example the Redump set, 1 `.cue` + 43 tracks).
 3. Run `YsRecomp.exe` and choose that folder when asked. The disc is checked; if a file is missing or it is a

@@ -1,5 +1,5 @@
-YsRecomp - Ys Book I & II for PC
-================================
+YsRecomp 1.1 - Ys Book I & II for PC
+====================================
 
 YsRecomp runs Ys Book I & II (TurboGrafx-CD) natively on Windows. The game's
 original code was translated to PC code ahead of time, so there is no emulator
@@ -120,3 +120,13 @@ Troubleshooting
   pick another resolution in Options > Video.
 - Choppy picture on a G-Sync/FreeSync monitor: try V-Sync Off in Options > Video.
 - Slow PC: turn Smooth motion Off in Options > Video.
+
+
+What's new
+----------
+1.1 - The Smooth filter now also softens the picture with Smooth motion on.
+      The chip filter is now off by default (the chip sounds as on the
+      console). Updating from 1.0: unzip over the old folder (settings and
+      saves are kept), then set Options > Audio > Chip filter to Off, since
+      your YsRecomp.ini from 1.0 keeps it on.
+1.0 - First release.

@@ -266,6 +266,9 @@ The old single repository was split into two projects with fresh history, MIT li
 
 ## After publishing
 
+Releases: 1.0 (2026-11-08), 1.1 (2026-12-02: issues #2 and #1 below). The version is in `runtime/app/ysrecomp.rc`
+(the .exe's properties), `package/README.txt` ("What's new"), the README and the site's download links.
+
 - **GitHub issue #2 — Smooth filter with smooth motion** (2026-12-02): with smooth motion the image is assembled 4x
   larger, so the linear filter only blurred a quarter of a pixel and Smooth looked like Sharp. Now the 4x image is
   blurred by one game pixel across and down (in float, sRGB) before the linear filter: the same softness as the
