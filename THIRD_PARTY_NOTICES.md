@@ -21,10 +21,12 @@ their own licenses.
 
 ## Not included
 
-YsRecomp contains no ROM, disc image, BIOS or code generated from them. The C code translated from the game is
-generated on the builder's machine from their own disc and is never committed. The options menu uses the game's 8x8
-font and sound effects, which are read from the player's own disc at run time (`menu_font.bin`, `launcher_sfx.bin`
-next to the settings file) and are not distributed.
+YsRecomp contains no ROM, disc image, BIOS image or code generated from them. The C code translated from the game is
+generated on the builder's machine from their own disc and is never committed. The only BIOS data included are the
+System Card's sound driver tables (`PCERecomp/runtime/bios/psg_tables.inc`, 2 KB of note periods, tempos, envelopes
+and waveforms), without which the chip music cannot sound as on the console. The options menu uses the game's 8x8
+font and sound effects (`menu_font.bin`, `launcher_sfx.bin` next to the settings file): the program makes them from
+the player's own disc, and the release zip ships them ready so the menus work on the first run.
 
 Geargrafx (GPL-3.0) and Mednafen (GPL-2.0) were read as references for hardware behavior; no code was copied from
 them.

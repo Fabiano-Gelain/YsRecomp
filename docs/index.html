@@ -213,7 +213,7 @@ footer .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; 
     <p class="sub2">No emulator and no BIOS file: point it at your own bin/cue and play, with a widescreen-friendly
       display, smooth motion above 60 FPS and an options menu in the game's own style.</p>
     <div class="cta">
-      <a class="btn" href="https://github.com/Fabiano-Gelain/YsRecomp/releases/download/v1.1/YsRecomp.zip">Download 1.1 for Windows</a>
+      <a class="btn" href="https://github.com/Fabiano-Gelain/YsRecomp/releases/download/v1.2/YsRecomp.zip">Download 1.2 for Windows</a>
       <a class="btn ghost" href="https://github.com/Fabiano-Gelain/YsRecomp">Source on GitHub</a>
     </div>
     <div class="shot"><img src="site/img/hero.png" width="1280" height="720" alt="Ys II village on a 16:9 screen with the Fill crop and the new status bar"></div>
@@ -273,12 +273,12 @@ footer .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; 
     </div>
 
     <ul class="more">
-      <li><b>No BIOS file.</b> The 43 System Card routines the game uses were rewritten in C and checked against the real BIOS.</li>
+      <li><b>No BIOS file.</b> The 43 System Card routines the game uses were rewritten in C and checked against the real BIOS; the chip music uses the System Card's own instrument tables.</li>
       <li><b>Smooth fades.</b> The game's 7 brightness steps blend smoothly into each other.</li>
       <li><b>Display.</b> Fullscreen or window, resolution, refresh rate, V-Sync on or off for G-Sync/FreeSync, window size.</li>
       <li><b>Image.</b> Sharp or smooth filter, integer scale, TV (8:7), square or stretched pixels.</li>
       <li><b>HUD background.</b> Black or one of 14 dark gradients chosen to suit the gold status bar.</li>
-      <li><b>Sound.</b> Separate volumes for CD music, chip music, effects and voices; an optional chip filter that removes the harsh hiss on high notes.</li>
+      <li><b>Sound.</b> Chip music as on the console (checked against the real BIOS and Mednafen); separate volumes for CD music, chip music, effects and voices; an optional chip filter that removes the harsh hiss on high notes.</li>
       <li><b>Controls.</b> XInput and other controllers, remappable keys and buttons, two controller layouts.</li>
       <li><b>Skip intro</b> straight to the title menu, and <b>pause in background</b> when the window loses focus.</li>
       <li><b>Portable.</b> Settings and saves stay in the program's folder; nothing goes to AppData.</li>
@@ -359,7 +359,8 @@ footer .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; 
         every instruction; the interpreter was compared with the Geargrafx emulator frame by frame and sample by
         sample.</p></li>
       <li><h3>Replace the BIOS</h3><p>The System Card routines the game calls were rewritten in C and checked at every
-        call against the real BIOS, so no BIOS file is needed.</p></li>
+        call against the real BIOS, so no BIOS file is needed. The sound driver's tables are the console's own bytes,
+        so every chip instrument sounds as on the console.</p></li>
       <li><h3>Read it from the game</h3><p>The extras hook into what the game is doing (its windows, camera, actors,
         fades, status panel and rewards) instead of guessing from the picture.</p></li>
     </ol>
@@ -383,8 +384,8 @@ footer .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; 
     <div>
       <h2>Download and play</h2>
       <ol class="howto">
-        <li>Download <a href="https://github.com/Fabiano-Gelain/YsRecomp/releases/download/v1.1/YsRecomp.zip"><b>YsRecomp.zip</b></a>
-          (version 1.1) and unzip it anywhere. No installation.</li>
+        <li>Download <a href="https://github.com/Fabiano-Gelain/YsRecomp/releases/download/v1.2/YsRecomp.zip"><b>YsRecomp.zip</b></a>
+          (version 1.2) and unzip it anywhere. No installation.</li>
         <li>Make a BIN/CUE image of <b>Ys Book I &amp; II (USA)</b> from your own disc: one .cue and its .bin files in
           one folder.</li>
         <li>Run <b>YsRecomp.exe</b> and choose that folder. The disc is checked, and a message says what is wrong if a
@@ -392,11 +393,11 @@ footer .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; 
         <li>Press Run (Enter) in the launcher. Esc opens the options at any time.</li>
       </ol>
       <p class="note">Windows 10 or 11, 64-bit. The game is not included: you need your own copy.</p>
-      <p class="note"><b>New in 1.1:</b> the Smooth filter also works with Smooth motion on, and the chip filter is off
-        by default. Updating from 1.0: unzip over the old folder (settings and saves are kept), then set Options &gt;
-        Audio &gt; Chip filter to Off. <a href="https://github.com/Fabiano-Gelain/YsRecomp/releases/tag/v1.1">Release
+      <p class="note"><b>New in 1.2:</b> the chip music instruments now sound as on the console (some songs, like the
+        shop's and the fortune teller's, had different instruments). Updating: unzip over the old folder (settings and
+        saves are kept); coming from 1.0, also set Options &gt; Audio &gt; Chip filter to Off. <a href="https://github.com/Fabiano-Gelain/YsRecomp/releases/tag/v1.2">Release
         notes</a> &middot; <a href="https://github.com/Fabiano-Gelain/YsRecomp/releases">All versions</a></p>
-      <p><a class="btn" href="https://github.com/Fabiano-Gelain/YsRecomp/releases/download/v1.1/YsRecomp.zip">Download YsRecomp 1.1</a></p>
+      <p><a class="btn" href="https://github.com/Fabiano-Gelain/YsRecomp/releases/download/v1.2/YsRecomp.zip">Download YsRecomp 1.2</a></p>
     </div>
     <div>
       <h3>Controls</h3>
@@ -442,8 +443,9 @@ cd YsRecomp
       <a href="https://github.com/Fabiano-Gelain/YsRecomp/blob/main/docs/devlog.md">Development log</a>
       <a href="https://github.com/Fabiano-Gelain/YsRecomp/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a>
     </div>
-    <p>YsRecomp is an unofficial fan project, released under the MIT License. It contains no ROM, disc image, BIOS or
-      code generated from them; use it only with a copy of the game you own.</p>
+    <p>YsRecomp is an unofficial fan project, released under the MIT License. It contains no ROM, disc image, BIOS image or
+      code generated from them (the only BIOS data are the System Card's 2 KB of sound driver tables, needed for the chip
+      music to sound as on the console); use it only with a copy of the game you own.</p>
     <p><i>Ys</i> is a trademark of Nihon Falcom Corporation. PC Engine, TurboGrafx-16 and TurboGrafx-CD are trademarks of
       their respective owners. This project is not affiliated with or endorsed by them. Screenshots are of YsRecomp
       running the game; the launcher's cover images are the author's artwork based on the official covers.</p>

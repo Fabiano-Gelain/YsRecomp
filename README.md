@@ -31,7 +31,7 @@ Geargrafx emulator. The PC-side extras are drawn on top of the game without chan
 - **Options menu** (Esc or the controller's Menu button) drawn like the game's own SELECT menu, with the letters copied
   from your disc. The game pauses while it is open; CD and chip music keep playing.
 - **No BIOS file**: the 43 System Card routines the game uses were rewritten in C and checked call by call against the
-  real BIOS.
+  real BIOS; the chip music uses the System Card's own instrument tables, so it sounds as on the console.
 - **Portable**: settings (`YsRecomp.ini`), saves and everything else stay in the program's folder.
 
 **Picture**
@@ -60,6 +60,7 @@ Geargrafx emulator. The PC-side extras are drawn on top of the game without chan
 - **Pause in background** when the window loses focus.
 
 **Sound and controls**
+- Chip music as on the console (same instruments, checked against the real BIOS and the Mednafen emulator).
 - Separate volumes for CD music, chip music, effects and voices, plus master.
 - **Chip filter** (off by default, the chip sounds as in the original): removes the harsh aliasing hiss of the sound
   chip on high notes.
@@ -68,10 +69,12 @@ Geargrafx emulator. The PC-side extras are drawn on top of the game without chan
 
 ## How to play
 
-1. Download **[YsRecomp 1.1](https://github.com/Fabiano-Gelain/YsRecomp/releases/download/v1.1/YsRecomp.zip)**
-   ([what's new](https://github.com/Fabiano-Gelain/YsRecomp/releases/tag/v1.1); all versions on the
+1. Download **[YsRecomp 1.2](https://github.com/Fabiano-Gelain/YsRecomp/releases/download/v1.2/YsRecomp.zip)**
+   ([what's new](https://github.com/Fabiano-Gelain/YsRecomp/releases/tag/v1.2); all versions on the
    [Releases](https://github.com/Fabiano-Gelain/YsRecomp/releases) page) and unzip it anywhere (no installation;
-   Windows 10 or 11, 64-bit). Updating from 1.0: unzip over the old folder; your settings and saves are kept.
+   Windows 10 or 11, 64-bit). **New in 1.2:** the chip music instruments now sound as on the console (some songs,
+   like the shop's and the fortune teller's, had different instruments). Updating: unzip over the old folder; your
+   settings and saves are kept (coming from 1.0, also set Options > Audio > Chip filter to Off).
 2. Make a BIN/CUE image of **Ys Book I & II (USA)** from your own disc: one `.cue` and its `.bin` file(s) in one
    folder (for example the Redump set, 1 `.cue` + 43 tracks).
 3. Run `YsRecomp.exe` and choose that folder when asked. The disc is checked; if a file is missing or it is a
@@ -127,7 +130,9 @@ are described in [CLAUDE.md](CLAUDE.md) and [tools/trace/README.md](tools/trace/
   after every instruction, memory, image and sound every frame). The owner's recorded play sessions, including full
   playthroughs of Ys I and Ys II, are replayed through this chain as regression tests.
 - **BIOS in C.** The System Card routines the game calls were rewritten in C and checked at every call in the recorded
-  sessions against the real BIOS: same registers, memories, video state and order of hardware writes.
+  sessions against the real BIOS: same registers, memories, video state and order of hardware writes. The sound
+  driver's tables (note periods, tempos, envelopes, waveforms) are the console's own bytes: approximations made some
+  chip instruments sound different.
 - **Read it from the game instead of guessing.** The enhancements first worked by looking at the output image; almost
   all of them were later rebuilt on hooks that read what the game itself is doing: its window system, raster
   interrupts, camera and actor tables, fade routines, status panel cells, reward routine and running disc program.
@@ -149,8 +154,11 @@ are described in [CLAUDE.md](CLAUDE.md) and [tools/trace/README.md](tools/trace/
 
 ## Legal
 
-- No ROM, disc image, BIOS or code generated from them is included in this repository or in the releases. The
-  game's letters and sound effects used by the menus are read from your own disc at run time.
+- No ROM, disc image or code generated from them is included in this repository or in the releases, and no BIOS
+  image: the only BIOS data included are the System Card's sound driver tables (2 KB of note periods, tempos,
+  envelopes and waveforms), without which the chip music cannot sound as on the console. The game's letters and
+  sound effects used by the menus are made from your own disc (the release ships them ready, so the menus work on
+  the first run).
 - Use YsRecomp only with a copy of the game you own.
 - *Ys* is a trademark of Nihon Falcom Corporation. PC Engine, TurboGrafx-16 and TurboGrafx-CD are trademarks of their
   respective owners. This is an unofficial fan project, not affiliated with or endorsed by them.

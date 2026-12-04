@@ -41,6 +41,10 @@ natively on PC (Windows). The generated C mimics the CPU instruction by instruct
    System Card sound driver tables (`PCERecomp/runtime/bios/psg_tables.inc`, 2 KB: note periods, tempos, envelopes,
    factory waveforms), without which some chip songs sounded different with no BIOS file.
 5. One commit per milestone that passes the tests (made by the user, with the commands the AI gives).
+5b. **Every release updates the site and the README** (user directive): besides the version (`runtime/app/ysrecomp.rc`,
+   `package/README.txt` "What's new", download links), `README.md` and `docs/index.html` get the "New in X.Y" note and
+   any feature, accuracy or legal text the release changes (also `THIRD_PARTY_NOTICES.md` and PCERecomp's README if
+   what is included changes). Grep both pages for the old version and for claims the change makes false.
 6. Correctness before performance.
 6b. **Complete solutions, no guessing or hacks** (user directive): every game quirk is solved by reading from the game
    itself what it does (hooks, disassembly, RAM), not by recognizing it in the image or patching case by case.

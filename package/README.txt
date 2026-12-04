@@ -1,4 +1,4 @@
-YsRecomp 1.1 - Ys Book I & II for PC
+YsRecomp 1.2 - Ys Book I & II for PC
 ====================================
 
 YsRecomp runs Ys Book I & II (TurboGrafx-CD) natively on Windows. The game's
@@ -124,6 +124,10 @@ Troubleshooting
 
 What's new
 ----------
+1.2 - The chip music instruments now sound as on the console: some songs
+      (the shop's, the fortune teller's) had different instruments without
+      a BIOS file. Updating: unzip over the old folder (settings and saves
+      are kept).
 1.1 - The Smooth filter now also softens the picture with Smooth motion on.
       The chip filter is now off by default (the chip sounds as on the
       console). Updating from 1.0: unzip over the old folder (settings and

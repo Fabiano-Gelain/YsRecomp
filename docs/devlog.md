@@ -266,7 +266,7 @@ The old single repository was split into two projects with fresh history, MIT li
 
 ## After publishing
 
-Releases: 1.0 (2026-11-08), 1.1 (2026-12-02: issues #2 and #1 below). The version is in `runtime/app/ysrecomp.rc`
+Releases: 1.0 (2026-11-08), 1.1 (2026-12-02: issues #2 and #1 below), 1.2 (2026-12-03: issue #1, chip instruments). Checklist in CLAUDE.md rule 5b. The version is in `runtime/app/ysrecomp.rc`
 (the .exe's properties), `package/README.txt` ("What's new"), the README and the site's download links.
 
 - **GitHub issue #2 — Smooth filter with smooth motion** (2026-12-02): with smooth motion the image is assembled 4x
