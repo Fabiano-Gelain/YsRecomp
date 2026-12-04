@@ -268,8 +268,9 @@ void launcher_sound_free(LauncherSound *s)
     s->playing = -1;
 }
 
-/* 3: the raw chip (chip_filter=0, the default since issue #1); 2 had the chip filter: recorded again */
-static const char k_magic[8] = { 'Y', 'S', 'L', 'S', 'F', 'X', '3', 0 };
+/* 4: the console's sound driver tables in the synthetic BIOS (issue #1); 3 had our own waveforms and
+ * envelopes, 2 the chip filter: older caches are recorded again */
+static const char k_magic[8] = { 'Y', 'S', 'L', 'S', 'F', 'X', '4', 0 };
 
 int launcher_sfx_save(const char *path, const LauncherCapture *c)
 {

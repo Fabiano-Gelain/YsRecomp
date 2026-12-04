@@ -37,7 +37,9 @@ natively on PC (Windows). The generated C mimics the CPU instruction by instruct
 2. **Do not invent hardware details.** Check `PCERecomp/docs/hardware/INDEX.md` and `PCERecomp/reference/Geargrafx/src/`;
    if it is not there, tell the user and get the documentation first. Geargrafx is GPL-3: reference only, never copy.
 3. **Small milestones.** One `docs/ROADMAP.md` step at a time; update its status at the end.
-4. **Never version ROMs, ISOs, BIOS or code generated from them.**
+4. **Never version ROMs, ISOs, BIOS or code generated from them.** Single exception (user decision, issue #1): the
+   System Card sound driver tables (`PCERecomp/runtime/bios/psg_tables.inc`, 2 KB: note periods, tempos, envelopes,
+   factory waveforms), without which some chip songs sounded different with no BIOS file.
 5. One commit per milestone that passes the tests (made by the user, with the commands the AI gives).
 6. Correctness before performance.
 6b. **Complete solutions, no guessing or hacks** (user directive): every game quirk is solved by reading from the game

@@ -209,6 +209,10 @@ if(PYTHON_EXE)
     # Every call to the C routines equal to the real BIOS, in the user's short session
     add_test(NAME bios_c_ys COMMAND ${PYTHON_EXE} "${CMAKE_SOURCE_DIR}/tools/trace/run_bios_check.py"
         "${CMAKE_SOURCE_DIR}/games/ys/sessions/session_20261017_161116.txt" --bios-check $<TARGET_FILE:bios_check>)
+    # The synthetic BIOS's sound driver tables (periods, tempos, envelopes, factory waveforms) equal to the
+    # System Card's: without them, instruments of some chip songs (shop, fortune teller) sounded different
+    add_test(NAME psg_tables_ys COMMAND ${PYTHON_EXE} "${PCERECOMP_DIR}/tools/trace/make_psg_tables.py"
+        "${SYSCARD2}" --check)
     # The C routines with the real BIOS timing — a session recorded with the BIOS, replayed with the C
     # routines, has the same image as with the real BIOS in every frame from 4249 on (includes the window switch
     # of the portrait conversation, at frame 8716)
@@ -226,7 +230,7 @@ if(PYTHON_EXE)
         $<TARGET_FILE:pce_trace> "${YS_CUE}" "${SYSCARD2}" "${CMAKE_BINARY_DIR}/ys_output/equip_ice_preview.html")
     set_tests_properties(equip_ice_preview_ys PROPERTIES PASS_REGULAR_EXPRESSION "equip_ice_preview: OK")
     set_tests_properties(trace_ys_boot trace_ys_run session_ys_boot session_ys_game session_ys_save fade_ys
-        coverage_ys nobios_ys nobios_cabin_ys bios_c_ys hle_timing_ys equip_preview_ys equip_ice_preview_ys
+        coverage_ys nobios_ys nobios_cabin_ys bios_c_ys psg_tables_ys hle_timing_ys equip_preview_ys equip_ice_preview_ys
         PROPERTIES SKIP_RETURN_CODE 77)
 endif()
 
@@ -830,7 +834,7 @@ endif()
 # touch the console or the recompiler. Tests of the same session run together in a single run.
 set(TESTS_QUICK app_config app_volume app_menu app_video app_image app_crop
     app_redraw app_fade app_input app_disc_id app_cd_menu_music app_start_ys nobios_ys app_launcher equip_c_ys
-    app_mark_ys)
+    app_mark_ys psg_tables_ys)
 set(TESTS_CONSOLE trace_ys_boot trace_ys_run session_ys_boot session_ys_game session_ys_save fade_ys
     coverage_ys bios_c_ys hle_timing_ys nobios_cabin_ys equip_preview_ys equip_ice_preview_ys game_windows_ys windows_ys1 windows_crop_ys
     panel_ys)

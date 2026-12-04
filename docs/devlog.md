@@ -284,3 +284,10 @@ Releases: 1.0 (2026-11-08), 1.1 (2026-12-02: issues #2 and #1 below). The versio
   (the window gave no signal for 35 ms, so the console went on by itself and the smooth fade carried the gap). The
   program now prints `Window stalled N time(s), on frames ...`, and the test runs both ways again (up to 3 attempts)
   only when the runs differ and one of them stalled from frame 600 on; a difference without such a stall still fails.
+- **GitHub issue #1 — chip instruments** (2026-12-03): some chip songs (shop, fortune teller) sounded different
+  without the BIOS file. The chip itself matched Geargrafx sample by sample, the C sound driver matched the real BIOS
+  and both matched Mednafen (downloaded to compare, recordings driven by the user); the cause was the synthetic BIOS's
+  sound driver tables (our own waveforms and envelopes, computed periods and tempos), which games pick instruments
+  from. By user decision the System Card's own bytes ($D71A-$DF45 of bank 2) are now in
+  `PCERecomp/runtime/bios/psg_tables.inc` (`tools/trace/make_psg_tables.py`; test `psg_tables_ys`): the shop song
+  went from -8.5 dB at 100-250 Hz to within 0.4 dB of Mednafen below 8 kHz. Launcher effects cache to version 4.
