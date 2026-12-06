@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YsRecomp</title>
-<meta name="description" content="Ys Book I & II (TurboGrafx-CD) statically recompiled to run natively on Windows: no emulator, no BIOS file, smooth motion above 60 FPS, a modern display and an options menu in the game's own style.">
+<meta name="description" content="Ys Book I & II (TurboGrafx-CD) statically recompiled to C and running natively on Windows. No emulator, no BIOS file. Adds optional border crop, smooth scrolling above 60 FPS, CRT filters and an options menu.">
 <meta property="og:title" content="YsRecomp">
 <meta property="og:description" content="Ys Book I & II (TurboGrafx-CD) recompiled to run natively on Windows.">
 <meta property="og:image" content="site/img/hero.png">
@@ -198,7 +198,7 @@ footer .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; 
       <a href="#features">Features</a>
       <a href="#before-after">Before / after</a>
       <a href="#smooth">Smooth motion</a>
-      <a href="#how">How it was made</a>
+      <a href="#how">How it works</a>
       <a href="#build">Build</a>
       <a class="keep" href="#download">Download</a>
     </nav>
@@ -208,20 +208,21 @@ footer .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; 
 <main>
 <section class="hero">
   <div class="wrap">
-    <h1>Ys Book I &amp; II, on PC</h1>
-    <p class="sub">The 1989 TurboGrafx-CD classic, statically recompiled to run natively on Windows.</p>
-    <p class="sub2">No emulator and no BIOS file: point it at your own bin/cue and play, with a widescreen-friendly
-      display, smooth motion above 60 FPS and an options menu in the game's own style.</p>
+    <h1>Ys Book I &amp; II, recompiled for PC</h1>
+    <p class="sub">A static recompilation of the 1989 TurboGrafx-CD version: the game's code translated to C and
+      built as a Windows program.</p>
+    <p class="sub2">No emulator core and no BIOS file. You point it at your own bin/cue. On top of the game there are
+      optional extras: border crop for 16:9, smooth scrolling above 60 FPS, CRT filters and an options menu.</p>
     <div class="cta">
-      <a class="btn" href="https://github.com/Fabiano-Gelain/YsRecomp/releases/download/v1.2/YsRecomp.zip">Download 1.2 for Windows</a>
-      <a class="btn ghost" href="https://github.com/Fabiano-Gelain/YsRecomp">Source on GitHub</a>
+      <a class="btn" href="https://github.com/Fabiano-Gelain/YsRecomp/releases/download/v1.2/YsRecomp.zip">Download 1.2 (Windows)</a>
+      <a class="btn ghost" href="https://github.com/Fabiano-Gelain/YsRecomp">Source code</a>
     </div>
     <div class="shot"><img src="site/img/hero.png" width="1280" height="720" alt="Ys II village on a 16:9 screen with the Fill crop and the new status bar"></div>
     <div class="badges">
       <span class="badge">Windows 10 / 11</span>
-      <span class="badge">No System Card BIOS needed</span>
-      <span class="badge">Keyboard and controllers</span>
-      <span class="badge">Free and open source (MIT)</span>
+      <span class="badge">No System Card BIOS</span>
+      <span class="badge">Keyboard / XInput</span>
+      <span class="badge">MIT license</span>
     </div>
   </div>
 </section>
@@ -229,55 +230,56 @@ footer .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; 
 <section id="features">
   <div class="wrap">
     <h2>Features</h2>
-    <p class="lead">Everything the original does, exactly as it did it, plus a PC layer drawn around the game.
-      Every extra can be switched off in the options menu.</p>
+    <p class="lead">The game itself runs unchanged (the one exception is instant dialog). Everything below is drawn on
+      top of it, and all of it can be turned off in the options menu.</p>
 
     <div class="grid">
       <article class="card">
         <img src="site/img/launcher.png" width="1280" height="720" alt="Launcher with the covers of Ys I & II, Ys III and Ys IV" loading="lazy">
-        <div class="body"><h3>A launcher in the game's style</h3>
-          <p>Pixel starfield, the game's 8x8 letters and its own sound effects, with the covers of the three PC Engine Ys
-            games. Ys Book I &amp; II is the playable one.</p></div>
+        <div class="body"><h3>Launcher</h3>
+          <p>Starfield background, the game's 8x8 font and sound effects, and covers for the three PC Engine Ys games.
+            Only Book I &amp; II actually runs.</p></div>
       </article>
       <article class="card">
         <img src="site/img/options.png" width="1280" height="720" alt="Options menu over the game, Audio page open" loading="lazy">
-        <div class="body"><h3>Options menu in the game's own font</h3>
-          <p>Esc or the controller's Menu button opens it, styled like Ys's own SELECT menu with the letters read from
-            your disc. The game pauses; the music keeps playing.</p></div>
+        <div class="body"><h3>Options menu</h3>
+          <p>Esc or the controller's Menu button. It copies the look of the game's SELECT menu, using the font loaded
+            from your disc. The game pauses while it's open; the music keeps going.</p></div>
       </article>
       <article class="card">
         <img src="site/img/battle.png" width="1280" height="720" alt="Enemy health bar and +1 EXP +90 GOLD popup in a Ys II canal" loading="lazy">
-        <div class="body"><h3>Enemy HP bars and rewards</h3>
-          <p>A small bar over the enemy you hit, and "+EXP / +GOLD" where it falls, both read from the game's own
-            combat and reward routines.</p></div>
+        <div class="body"><h3>Enemy HP bars and EXP/GOLD popups</h3>
+          <p>A small HP bar over the enemy you hit, and "+EXP / +GOLD" where it dies. The numbers come straight from
+            the game's combat and reward routines.</p></div>
       </article>
       <article class="card">
         <img src="site/img/equipment.png" width="1280" height="720" alt="Adol close-up with and without the visible equipment option" loading="lazy">
-        <div class="body"><h3>Equipment you can see</h3>
-          <p>On the map Adol wears the sword, shield and armor you equipped, each with its own shape and colors, even in
-            the reflection on the ice of Darm Tower. In the original he always looks the same (left: original sprite,
-            right: with the option on).</p></div>
+        <div class="body"><h3>Visible equipment</h3>
+          <p>Adol's map sprite shows the sword, shield and armor you have equipped, each with its own shape and colors,
+            including in the ice reflection in Darm Tower. The original sprite never changes. Left: original, right:
+            option on.</p></div>
       </article>
       <article class="card">
         <img src="site/img/dialog.png" width="1280" height="720" alt="Ys I hospital conversation with the portrait window" loading="lazy">
-        <div class="body"><h3>Scenes and windows that fit</h3>
-          <p>In Fill mode, portrait scenes are shown whole with the status bar below, and the game's talk, shop and menu
-            windows come out at 3/4 scale so they fit. Instant dialog shows the typed-out texts whole.</p></div>
+        <div class="body"><h3>Cutscenes and windows with the crop on</h3>
+          <p>In Fill mode, portrait scenes are shown whole with the status bar below, and the talk, shop and menu
+            windows are drawn at 3/4 scale so they fit. Instant dialog prints each text at once instead of typing it
+            out.</p></div>
       </article>
       <article class="card">
         <img src="site/img/crt.png" width="1280" height="720" alt="Close-up of the CRT shadow mask effect" loading="lazy">
         <div class="body"><h3>CRT effects</h3>
-          <p>Scanlines, Lines+mask, Slot mask, Shadow mask, Glow, Glow+mask and Glow+slot, in Normal or Bright. The
-            mask follows your screen's resolution, and the HUD and menus get the same look.</p></div>
+          <p>Scanlines, Lines+mask, Slot mask, Shadow mask, Glow, Glow+mask and Glow+slot, each in Normal or Bright.
+            The mask is sized to your screen resolution and applies to the HUD and menus too.</p></div>
       </article>
     </div>
 
     <ul class="more">
-      <li><b>No BIOS file.</b> The 43 System Card routines the game uses were rewritten in C and checked against the real BIOS; the chip music uses the System Card's own instrument tables.</li>
-      <li><b>Smooth fades.</b> The game's 7 brightness steps blend smoothly into each other.</li>
+      <li><b>No BIOS file.</b> The 43 System Card routines the game calls are reimplemented in C and were checked call by call against the real BIOS. The chip music uses the System Card's own instrument tables (2 KB, included).</li>
+      <li><b>Smooth fades.</b> The game's 7 brightness steps are blended instead of jumping from one to the next.</li>
       <li><b>Display.</b> Fullscreen or window, resolution, refresh rate, V-Sync on or off for G-Sync/FreeSync, window size.</li>
       <li><b>Image.</b> Sharp or smooth filter, integer scale, TV (8:7), square or stretched pixels.</li>
-      <li><b>HUD background.</b> Black or one of 14 dark gradients chosen to suit the gold status bar.</li>
+      <li><b>HUD background.</b> Black or one of 14 dark gradients that go with the gold status bar.</li>
       <li><b>Sound.</b> Chip music as on the console (checked against the real BIOS and Mednafen); separate volumes for CD music, chip music, effects and voices; an optional chip filter that removes the harsh hiss on high notes.</li>
       <li><b>Controls.</b> XInput and other controllers, remappable keys and buttons, two controller layouts.</li>
       <li><b>Skip intro</b> straight to the title menu, and <b>pause in background</b> when the window loses focus.</li>
@@ -296,9 +298,9 @@ footer .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; 
 <section id="before-after">
   <div class="wrap">
     <h2>Before and after</h2>
-    <p class="lead">On the console the map sits inside an ornate frame with a status panel below it. YsRecomp can keep
-      that frame, or remove it and rebuild the status as a slim bar read from the panel cells the game writes, so the
-      map fills a modern screen. Same frame of the game, both ways:</p>
+    <p class="lead">On the console the map sits inside a decorated frame with the status panel underneath. You can
+      keep that, or crop the frame away and get a slim status bar instead, built from the panel cells the game writes,
+      so the map fills a 16:9 screen. Same game frame, both ways:</p>
     <div class="ba">
       <figure>
         <div class="shot"><img src="site/img/before.png" width="1280" height="960" alt="The original 256x224 picture with the game's frame and status panel" loading="lazy"></div>
@@ -323,18 +325,17 @@ footer .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; 
   <div class="wrap split">
     <div>
       <h2>Smooth motion</h2>
-      <p>Ys runs at 60 steps per second, but its camera moves in an uneven rhythm: 2, 2, 2, 2 pixels and then 0, so
-        the map shudders slightly as you walk. YsRecomp reads the camera and every character's position from the
-        game's own tables and draws the picture between pixels, on the GPU, at your monitor's refresh rate: 120, 144,
-        180 Hz or more.</p>
+      <p>Ys runs at 60 frames per second, but the camera scrolls 2, 2, 2, 2 and then 0 pixels, so walking has a slight
+        judder. YsRecomp reads the camera and every character's position from the game's tables and interpolates
+        between them on the GPU, at your monitor's refresh rate (120, 144, 180 Hz or more).</p>
       <div class="rhythm" aria-hidden="true">
         <div class="row">Original (px/frame)
           <div class="steps"><span><i style="height:100%"></i><em>2</em></span><span><i style="height:100%"></i><em>2</em></span><span><i style="height:100%"></i><em>2</em></span><span><i style="height:100%"></i><em>2</em></span><span><i style="height:0"></i><em>0</em></span><span><i style="height:100%"></i><em>2</em></span><span><i style="height:100%"></i><em>2</em></span><span><i style="height:100%"></i><em>2</em></span><span><i style="height:100%"></i><em>2</em></span><span><i style="height:0"></i><em>0</em></span></div></div>
         <div class="row">Smooth motion
           <div class="steps smooth"><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span></div></div>
       </div>
-      <p class="note">The game itself still runs exactly as before; only the drawing changes. The picture is about 1/60 s
-        behind the controls, and the option can be turned off for the original 60 frames per second.</p>
+      <p class="note">The game logic is untouched; only the drawing changes. The trade-off is about 1/60 s of extra
+        input lag. Turn the option off to get the original 60 fps.</p>
     </div>
     <figure>
       <div class="shot"><img src="site/img/smooth_motion.webp" width="400" height="454" alt="Side by side at half speed: the original scrolling rhythm and smooth motion" loading="lazy"></div>
@@ -346,36 +347,36 @@ footer .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; 
 
 <section id="how">
   <div class="wrap">
-    <h2>How it was made</h2>
-    <p class="lead">YsRecomp is not an emulator running the game: the game's machine code was translated to C ahead of
-      time and compiled into the program, with a simulated PC Engine around it. The goal was to be <em>correct</em>
-      first, and to prove it.</p>
+    <h2>How it works</h2>
+    <p class="lead">This isn't an emulator running the disc. The game's HuC6280 machine code is translated to C ahead
+      of time and compiled into the program, with a simulated PC Engine (video, sound, CD drive) around it.
+      Correctness came first, and every step has a test that checks it.</p>
     <ol class="pipeline">
-      <li><h3>Map the disc</h3><p>The game loads its code from the CD in many pieces. Its file table and loader were
-        worked out into a disc map, so the recompiler finds all of the disc's code at once.</p></li>
-      <li><h3>Translate to C</h3><p>Each HuC6280 instruction becomes C that calls the same routine as the
-        interpreter. The rare code that is not found falls back to the interpreter.</p></li>
-      <li><h3>Check in lockstep</h3><p>The recompiled game runs side by side with the interpreter, compared after
-        every instruction; the interpreter was compared with the Geargrafx emulator frame by frame and sample by
-        sample.</p></li>
-      <li><h3>Replace the BIOS</h3><p>The System Card routines the game calls were rewritten in C and checked at every
-        call against the real BIOS, so no BIOS file is needed. The sound driver's tables are the console's own bytes,
-        so every chip instrument sounds as on the console.</p></li>
-      <li><h3>Read it from the game</h3><p>The extras hook into what the game is doing (its windows, camera, actors,
-        fades, status panel and rewards) instead of guessing from the picture.</p></li>
+      <li><h3>Map the disc</h3><p>The game loads its code off the CD in lots of pieces. Working out its file table and
+        loader gave a disc map, so the recompiler finds all the code on the disc in one go.</p></li>
+      <li><h3>Translate to C</h3><p>Each HuC6280 instruction becomes C that calls the same routine the interpreter
+        uses. Anything the recompiler didn't find falls back to the interpreter.</p></li>
+      <li><h3>Check in lockstep</h3><p>The recompiled code runs alongside the interpreter and both are compared after
+        every instruction. The interpreter itself was compared with the Geargrafx emulator frame by frame and audio
+        sample by sample.</p></li>
+      <li><h3>Replace the BIOS</h3><p>The System Card routines the game calls were rewritten in C and checked against
+        the real BIOS on every call, so you don't need a BIOS file. The sound driver tables are copied from the
+        console, so the chip instruments match.</p></li>
+      <li><h3>Hook the game, don't guess</h3><p>The extras read what the game is actually doing (windows, camera,
+        actors, fades, status panel, rewards) instead of guessing from the picture.</p></li>
     </ol>
     <div class="stats">
       <div class="stat"><b>43</b><span>BIOS routines rewritten in C</span></div>
       <div class="stat"><b>5 billion+</b><span>instructions checked in lockstep in the first Ys sessions</span></div>
       <div class="stat"><b>~0.001%</b><span>of instructions left to the interpreter in long sessions</span></div>
-      <div class="stat"><b>Both games</b><span>finished start to end on the PC version, with no BIOS</span></div>
+      <div class="stat"><b>Both games</b><span>beaten start to finish on the PC version, without a BIOS file</span></div>
     </div>
-    <div class="ai"><b>Written by an AI, directed by a player.</b> All of the code was written by Claude (Anthropic's
-      AI), directed and play-tested by the author, who set the goals, played the games through, recorded sessions,
-      reported what he saw and approved each step. Every step ended with an automated test, and the recorded sessions
-      are replayed as regression tests. The recompiler and the simulated console live in a separate project,
-      <a href="https://github.com/Fabiano-Gelain/PCERecomp">PCERecomp</a>; the full story is in the
-      <a href="https://github.com/Fabiano-Gelain/YsRecomp/blob/main/docs/devlog.md">development log</a>.</div>
+    <div class="ai"><b>About the code.</b> All of it was written by Claude (Anthropic's AI). I set the goals, played
+      both games through, recorded play sessions, reported bugs and signed off on each step. Each step ended with an
+      automated test, and the recorded sessions are replayed as regression tests. The recompiler and the simulated
+      console are a separate project, <a href="https://github.com/Fabiano-Gelain/PCERecomp">PCERecomp</a>; the
+      <a href="https://github.com/Fabiano-Gelain/YsRecomp/blob/main/docs/devlog.md">devlog</a> has the full
+      history.</div>
   </div>
 </section>
 
@@ -385,11 +386,11 @@ footer .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; 
       <h2>Download and play</h2>
       <ol class="howto">
         <li>Download <a href="https://github.com/Fabiano-Gelain/YsRecomp/releases/download/v1.2/YsRecomp.zip"><b>YsRecomp.zip</b></a>
-          (version 1.2) and unzip it anywhere. No installation.</li>
+          (version 1.2) and unzip it anywhere. Nothing to install.</li>
         <li>Make a BIN/CUE image of <b>Ys Book I &amp; II (USA)</b> from your own disc: one .cue and its .bin files in
           one folder.</li>
-        <li>Run <b>YsRecomp.exe</b> and choose that folder. The disc is checked, and a message says what is wrong if a
-          file is missing or the version differs.</li>
+        <li>Run <b>YsRecomp.exe</b> and pick that folder. It checks the disc and tells you if a file is missing or
+          it's a different version.</li>
         <li>Press Run (Enter) in the launcher. Esc opens the options at any time.</li>
       </ol>
       <p class="note">Windows 10 or 11, 64-bit. The game is not included: you need your own copy.</p>
@@ -419,8 +420,8 @@ footer .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; 
 <section id="build">
   <div class="wrap">
     <h2>Build from source</h2>
-    <p class="lead">The game's C code is generated on your machine from your own disc, and the build and tests also use
-      your own dump of the System Card 2.0 BIOS. Neither is ever committed. You need Visual Studio 2022 Build Tools
+    <p class="lead">The game's C code is generated on your machine from your own disc, and the build and tests also
+      need your own dump of the System Card 2.0 BIOS. Neither is in the repository. You need Visual Studio 2022 Build Tools
       and Python 3.14; SDL3 is downloaded by CMake.</p>
 <pre><code>git clone --recursive https://github.com/Fabiano-Gelain/YsRecomp.git
 cd YsRecomp
