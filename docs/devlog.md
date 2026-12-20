@@ -1,32 +1,13 @@
 # YsRecomp development log
 
-YsRecomp is a native Windows version of *Ys Book I & II* (PC Engine CD-ROM², 1989) built by **static
-recompilation**: the game's HuC6280 machine code is read from the player's own disc image and translated into C,
-which is compiled together with a runtime that simulates the rest of the console (video, sound, CD drive). The
-player only points the program at a bin/cue folder; **no System Card BIOS file is needed**, because the BIOS
-routines the game calls were rewritten in C and checked call by call against the real BIOS.
+What was done in each step, with the bugs found along the way and what caused them. For an overview of the project see
+the [README](../README.md).
 
-How it was built:
+Step numbers match `docs/ROADMAP.md`. Since Phase 9 the generic parts (CPU, video, sound, CD, BIOS in C, the
+recompiler and the trace tools) live in the separate **PCERecomp** repository; paths such as `runtime/pce/` or
+`tools/recomp/` below refer to it.
 
-- **An AI wrote all the code**; the project owner set the goals, played the game, recorded sessions, described
-  what he saw and approved each milestone. Every milestone ends with an automated test that proves it works.
-- **Correctness first.** The interpreter was checked instruction by instruction, frame by frame and sample by sample
-  against the Geargrafx emulator; the recompiled code is checked in **lockstep** against the interpreter (CPU state
-  after every instruction, memories, image and sound after every frame). Recorded play sessions are replayed through
-  this chain as regression tests.
-- **Read it from the game instead of guessing.** The PC-side enhancements (cropping, smooth motion above 60 FPS,
-  HUD, smooth fades, visible equipment) started out as heuristics on the output image; over time almost all of them
-  were replaced by hooks that read what the game itself is doing (its window system, scroll interrupts, fade
-  routines, actor tables, reward routine).
-- The PC layer never changes the simulated console (with two documented exceptions, recorded in the session
-  files), so the old traces and comparisons stay valid.
-
-Milestone numbers below match `docs/ROADMAP.md`; the full (Portuguese) text of each milestone is in
-`docs/historico.md`. Since Phase 9 the generic parts (CPU, video, sound, CD, BIOS in C, the recompiler and the
-trace tools) live in the separate **PCERecomp** repository; paths such as `runtime/pce/` or `tools/recomp/` below
-refer to it.
-
-## Phases 0-7 — From an empty folder to Ys without a BIOS (until 2026-10-18)
+## Phases 0-7 — Recompiler, console and Ys without a BIOS (until 2026-10-18)
 
 - **Phase 0 — Foundation.** Project layout, hardware documentation (`docs/hardware/INDEX.md` in PCERecomp) and
   reference sources gathered; *Bomberman* (HuCard) picked as the first, simpler target to validate the pipeline.
@@ -52,7 +33,7 @@ refer to it.
 - **Phase 6 — Ys recompiled.** Ys loads its code from the CD into RAM, so the runtime tracks the **disc origin of
   every RAM byte** (drive -> registers -> RAM) instead of hashing. Each load becomes a "virtual bank" analysed like
   ROM; generated functions first check their signature bytes in RAM and drop back to the dispatcher when the game
-  rewrites its own code. Five user sessions (50 minutes, boss defeated) ran 5.03 billion instructions and 182,000
+  rewrites its own code. Five recorded sessions (50 minutes, one boss) ran 5.03 billion instructions and 182,000
   frames in lockstep with no divergence, and matched Geargrafx in image and sound.
 - **Phase 7 — No BIOS: just the bin/cue.** Profiling showed Ys uses 43 BIOS routines plus 3 interrupt handlers.
   All were rewritten in C (`runtime/bios/`) and checked by `bios_check`: at each call in the recorded sessions the C
@@ -61,10 +42,10 @@ refer to it.
   and a C boot sequence run the disc's own boot program. Known differences: our own font for the save menu and our
   own approximation of the sound driver's factory waveforms.
 
-## Phase 8 — The PC version (plan approved 2026-10-18; game finished by the owner 2026-11-05)
+## Phase 8 — The PC version (from 2026-10-18)
 
-User decisions for this phase: portable config and saves next to the `.exe`; an English options menu with the look
-and font of Ys itself (read from the player's disc, never shipped); no save states; Esc opens the menu; default
+Decided at the start: portable config and saves next to the `.exe`; an English options menu with the look
+and font of Ys itself (read from the player's disc); no save states; Esc opens the menu; default
 display fills the screen at 4:3 with sharp pixels.
 
 ### First playable PC build (2026-10-18 to 2026-10-21)
@@ -99,8 +80,7 @@ display fills the screen at 4:3 with sharp pixels.
 ### Bug reports from play (2026-10-21 to 2026-10-25)
 
 - **8.17b — Black screen in Gaban's hut** (no BIOS): the game streams ADPCM straight from the CD with `ad_cplay`
-  ($E03F), a routine that had not been needed before; written in C (`runtime/bios/hle_adpcm.c`). **8.17c**: the
-  owner confirmed it in play.
+  ($E03F), a routine that had not been needed before; written in C (`runtime/bios/hle_adpcm.c`). **8.17c**: confirmed by playing.
 - **8.18 — Hide the garbage frame on window swaps** (later replaced by real fixes, 8.72b and 8.81).
 - **8.19 — Pop on GAME OVER: it is the game.** It fades CD audio to silence, restores full volume and only ~40 ms
   later sends the new play command, so 40 ms of the old track plays at full volume (same on the real BIOS and
@@ -132,7 +112,7 @@ display fills the screen at 4:3 with sharp pixels.
 
 ### Smooth motion rebuilt by reading the engine (2026-10-24 to 2026-10-25)
 
-- **8.39 — Memory map of the Ys engine** (`docs/ys_notas.md`). One engine for Ys I and II: camera in three stages
+- **8.39 — Memory map of the Ys engine** (`docs/ys_notes.md`). One engine for Ys I and II: camera in three stages
   (`$2C37` logic -> `$2C33` built list -> `$2C2F` displayed scroll, copied in VBlank only when the list is ready, so
   sprites and background never disagree); up to 64 actors with **screen** positions (no world coordinates; the
   camera pushes map-bound actors), drawing `$2EF8`, linked list `$2E74`.
@@ -217,9 +197,9 @@ display fills the screen at 4:3 with sharp pixels.
 - **8.87 — Options menu locked during the intro**; image vanishing with sharp filter + CRT grid fixed (alpha-0
   pixels). The green dots after RUN in the intro are the game's own (same in Geargrafx).
 
-### Acceptance and last features (2026-11-05 to 2026-11-06)
+### Full playthrough and last features (2026-11-05 to 2026-11-06)
 
-- **8.10 — Acceptance**: the owner finished Ys I and Ys II with the PC version **without the BIOS** (2026-11-05);
+- **8.10 — Full playthrough**: Ys I and Ys II finished on the PC version **without the BIOS** (2026-11-05);
   sessions recorded automatically and checked with `tools/trace/check_all_sessions.py`.
 - **8.88 — Self-modifying jump targets**: JSR/JMP/branch targets the game rewrites are read from RAM at run time
   (the drawing routine at `$612A`/`$61EB` went from ~26,000 interpreted instructions per session to 0). Smooth-motion
@@ -247,27 +227,26 @@ The old single repository was split into two projects with fresh history, MIT li
 - **9.2 — Nothing about Ys in PCERecomp** (2026-11-06): game-specific behavior enters through generic hooks
   (`pce_trace` extensions, session events, configurable disc-map rules, `Pce.game_patch`, VDC line log/write hook);
   the Ys trace options moved to `tools/trace/ys_trace_ext.c`.
-- **9.3 / 9.4 — PCERecomp in English** (2026-11-06): runtime comments and messages, then tools and docs; code proven
-  token-for-token identical by `tools/code_same.py` / `tools/py_same.py`.
+- **9.3 / 9.4 — PCERecomp in English** (2026-11-06): runtime comments and messages, then tools and docs; code checked to be the same token by token with `tools/code_same.py` / `tools/py_same.py`.
 - **9.5 — YsRecomp runtime in English** (2026-11-07); all 88 tests still pass.
 - **9.6 — YsRecomp tools, tests and game files in English** (2026-11-07): `disc.toml` (families `boot`, `resident`,
   `program`, `area`), recorded sessions in `games/ys/sessions/session_*.txt` with an English header (`# game:`,
   `# frames:`, `# motion:`, `# display:`, `# clock:`, `# sound:`, `# marks (F12):`, `# dialog`), save paths made
   relative to the repo, English test names and labels (`quick`, `history`, `package`), `run_bios_check.py --routines`.
-  Proof that only text changed: `code_same.py`/`py_same.py`. Tests: 88/88, history 10/10, package 2/2.
-- **9.7 — YsRecomp docs in English** (2026-11-07): `ys_notes.md`, `ys_bios.md`, `technical_notes.md`, `CLAUDE.md`, the
-  roadmap and this log (the full Portuguese history stays with the archived repository).
+  Checked with `code_same.py`/`py_same.py` that only text changed. Tests: 88/88, history 10/10, package 2/2.
+- **9.7 — YsRecomp docs in English** (2026-11-07): `ys_notes.md`, `ys_bios.md`, `technical_notes.md`, the
+  roadmap and this log.
 - **9.8 — Pages** (2026-11-07): full READMEs for both projects, `LICENSE` and `THIRD_PARTY_NOTICES.md` for YsRecomp,
   and a GitHub Pages site (`docs/index.html`, images in `docs/site/img/` captured from the real game with
   `--screen-dump`, an animated WebP comparing the original rhythm with smooth motion).
-- **9.9 — Final check** (2026-11-07): a clean copy holding only what Git would get (plus the user's `roms/` and
+- **9.9 — Final check** (2026-11-07): a clean copy holding only what Git would get (plus `roms/` and
   PCERecomp's `reference/`) builds from scratch, regenerates the Ys C and passes: PCERecomp 5/5, YsRecomp 88/88 (the
   Geargrafx-reference tests skip without the optional `gg_trace` build) and package 2/2. Nothing forbidden goes to Git.
 
 ## After publishing
 
-Releases: 1.0 (2026-11-08), 1.1 (2026-12-02: issues #2 and #1 below), 1.2 (2026-12-03: issue #1, chip instruments). Checklist in CLAUDE.md rule 5b. The version is in `runtime/app/ysrecomp.rc`
-(the .exe's properties), `package/README.txt` ("What's new"), the README and the site's download links.
+Releases: 1.0 (2026-11-08), 1.1 (2026-12-02: issues #2 and #1 below), 1.2 (2026-12-03: issue #1,
+chip instruments). What to update in a release is at the end of `docs/development.md`.
 
 - **GitHub issue #2 — Smooth filter with smooth motion** (2026-12-02): with smooth motion the image is assembled 4x
   larger, so the linear filter only blurred a quarter of a pixel and Smooth looked like Sharp. Now the 4x image is
@@ -286,8 +265,8 @@ Releases: 1.0 (2026-11-08), 1.1 (2026-12-02: issues #2 and #1 below), 1.2 (2026-
   only when the runs differ and one of them stalled from frame 600 on; a difference without such a stall still fails.
 - **GitHub issue #1 — chip instruments** (2026-12-03): some chip songs (shop, fortune teller) sounded different
   without the BIOS file. The chip itself matched Geargrafx sample by sample, the C sound driver matched the real BIOS
-  and both matched Mednafen (downloaded to compare, recordings driven by the user); the cause was the synthetic BIOS's
+  and both matched Mednafen (compared by recording its sound); the cause was the synthetic BIOS's
   sound driver tables (our own waveforms and envelopes, computed periods and tempos), which games pick instruments
-  from. By user decision the System Card's own bytes ($D71A-$DF45 of bank 2) are now in
+  from. The System Card's own bytes ($D71A-$DF45 of bank 2) are now in
   `PCERecomp/runtime/bios/psg_tables.inc` (`tools/trace/make_psg_tables.py`; test `psg_tables_ys`): the shop song
   went from -8.5 dB at 100-250 Hz to within 0.4 dB of Mednafen below 8 kHz. Launcher effects cache to version 4.

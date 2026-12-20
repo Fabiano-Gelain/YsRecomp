@@ -1,10 +1,10 @@
 YsRecomp 1.2 - Ys Book I & II for PC
 ====================================
 
-YsRecomp runs Ys Book I & II (TurboGrafx-CD) natively on Windows. The game's
-original code was translated to PC code ahead of time, so there is no emulator
-and no System Card BIOS file is needed. The game itself is NOT included: you
-need your own copy of the disc.
+YsRecomp is a Windows version of Ys Book I & II (TurboGrafx-CD), made by
+translating the game's original code to PC code. It does not need a System
+Card BIOS file. The game itself is NOT included: you need your own copy of
+the disc.
 
 FOR PERSONAL USE ONLY. This program contains a translation of the game's code.
 Use it only with a disc you own, and please do not redistribute it.
@@ -56,8 +56,9 @@ The game is paused while the menu is open.
   Lines+mask, Slot mask, Shadow mask, Glow, Glow+mask, Glow+slot; the mask
   size follows your screen) and CRT brightness (Normal or Bright), pixel
   aspect (TV, square, or Stretch to fill the whole screen), Crop border
-  (Original keeps the game's own status panel; Full, Compact, Wide and Fill
-  show a new status bar under the map, the same in Ys I and Ys II: H.P with
+  (Original keeps the game's frame and status panel; Full removes only the
+  frame; Compact, Wide and Fill show a new status bar under the map, the
+  same in Ys I and Ys II: H.P with
   its maximum, M.P in Ys II, NEXT = experience still needed for the next
   level, and GOLD), HUD background (black or one of 14 dark gradients behind
   the new status bar), Visual equipment. The status bar and the menus always

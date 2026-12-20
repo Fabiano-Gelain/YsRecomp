@@ -41,7 +41,7 @@ the chip sound played in the menu goes to the console) and `# dialog F 0|1` (ins
   `bios_check.exe` on the Ys sessions.
 - Test `hle_timing_ys` (PCERecomp's `run_hle_timing_test.py`): the session `session_20261020_221359` (recorded with the
   BIOS), replayed with `--hle`, has the image equal to the real BIOS one in every frame from 1 to 11195, except 2881-4248
-  (see the ROADMAP).
+  (timing differences, see `docs/devlog.md`, 8.15 / 8.16).
 - `pce_trace --dialog-log`: the text stretches the game writes slowly (text task with speed != 0,
   `app/ys_dialog.h`) and, at the end, the per-letter waits and the speeds zeroed by instant dialog
   (`--instant-dialog` turns it on from reset; the session turns it on with the line `# dialog <frame> <0|1>`).
@@ -118,7 +118,7 @@ screen with `--frame-timing`).
   the one in `build\Release`, with the `.pdb`); `--frame-timing` ends with the drawing cost ("Drawing, ...": before the
   new frame, new frame, whole image and the pieces, average, max and how many above 3 ms).
 - `python tools\trace\run_perf_check.py --save build\perf_ref\hle` **before** changing the simulated console, and
-  `--check build\perf_ref\hle` afterwards: the user's sessions, frame by frame (image and sound CRC) and the final
+  `--check build\perf_ref\hle` afterwards: the recorded sessions, frame by frame (image and sound CRC) and the final
   state, equal to the reference (`--bios ...` for the path with the real BIOS, `--frames N` to cut).
   The `perf_ys` test does the `--check` of the first 4000 frames (skipped without a reference).
 - Smooth motion: in the window,

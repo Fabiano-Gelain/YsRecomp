@@ -1,12 +1,13 @@
-# Technical notes (details moved out of CLAUDE.md)
+# Technical notes
 
-Look things up here when needed; day-to-day information is in `CLAUDE.md`. Ys research from Phase 8: `docs/ys_notes.md`.
+Internals of the recompiler, the CD code and the PC version. Building, testing and options are in `docs/development.md`;
+how the game itself works is in `docs/ys_notes.md`.
 
 ## Phase history (summary; details in `docs/devlog.md`)
 - Phases 1-4: validated with Bomberman (HuCard; code and tests removed on 2026-10-18, kept in Git history).
 - Phase 5 (CD-ROM²): BIN/CUE, CD-ROM² console, SCSI, CD music and ADPCM; with the real BIOS, Ys runs from the
   intro to Esteria harbor identically to Geargrafx.
-- Phase 6: Ys recompiled (`YsRecomp.exe`, formerly `ys.exe`); 5 of the user's sessions (50 min, one boss) identical
+- Phase 6: Ys recompiled (`YsRecomp.exe`, formerly `ys.exe`); 5 recorded sessions (50 min, one boss) identical
   to Geargrafx and in lockstep. ~5% of instructions still run in the interpreter, but they account for ~1% of the time.
 - Since Phase 8: time comes from the hardware clock, not from the game's code. Deferred video: `Pce.video_pending`
   only advances up to `vce_quiet_cycles` (next event/phase/transfer/HSYNC); **any new I/O that reads or changes the
@@ -14,13 +15,13 @@ Look things up here when needed; day-to-day information is in `CLAUDE.md`. Ys re
   `run_perf_check.py` (tools/trace/README.md).
 - Phase 7: Ys without the BIOS file (synthetic BIOS `runtime/bios/synth.c` + routines in C, `runtime/bios/hle.h`);
   boot skips the System Card screen. The generated C for Ys does not include the BIOS banks.
-- Phase 8 (PC version, in progress): menu, controls, fullscreen/VRR, border crop, smooth motion, smooth fades, CRT,
+- Phase 8 (PC version): menu, controls, fullscreen/VRR, border crop, smooth motion, smooth fades, CRT,
   new HUD, equipment on Adol, health bars, launcher; all of the disc's code recompiled from the disc map. Everything
   the window shows differently from the console is **read from the game** (section below).
 
 ## PC version: what is read from the game (state as of 2026-11-05)
-Rule 6b of `CLAUDE.md`: whatever the PC version changes in the image comes from what the game does (read-only hooks,
-RAM), not from recognizing the image. The emulated console never changes; everything lives in `runtime/app/`.
+What the PC version changes in the image is based on what the game does (read-only hooks, RAM), not on recognizing the
+image. The code is in `runtime/app/`, and the emulated console doesn't change.
 
 | What | How it is read | Where |
 |---|---|---|
@@ -88,8 +89,8 @@ of the redrawn frame against the console's (`exact`: turns smooth motion off for
 
 ## CD
 - Code in `runtime/cd/` (cdimage, cdrom, scsi, adpcm, cdaudio). Unimplemented parts call `cdrom_unimplemented`;
-  `pce_trace` fails in that case, so no test can pass by imitating hardware without a reference.
-- CD volume fade follows Mednafen, not Geargrafx (the user confirmed in Mednafen that the goddess menu is silent).
+  `pce_trace` fails in that case, so a test can't pass on hardware behavior that was never checked.
+- CD volume fade follows Mednafen, not Geargrafx (the goddess menu is silent in Mednafen).
   Sound tests against Geargrafx use `--gg-fader`; `fade_ys` checks the new rule.
 - The `cd_image` test needs `gg_cdinfo` (`.\tools\reference_trace\build.ps1`) and takes ~20 s.
 
@@ -100,7 +101,7 @@ of the redrawn frame against the console's (`exact`: turns smooth motion off for
   $E0F3). `syscard3.pce` (3.0, 512-byte header, CRC32 without header `6D9A73EF`) for Super CD.
 
 ## Reference emulators
-- Mednafen 1.32.1 at `D:\Projetos\mednafen\mednafen.exe` (outside the repository), for visual comparison; its source
+- Mednafen 1.32.1, for comparing by eye and ear (not in the repository); its source
   in `reference/mednafen_src/` (the whole `.tar.xz` is there; extract only the file you need).
 - Geargrafx as a library for traces (`tools/reference_trace/`, build with
   `.\tools\reference_trace\build.ps1`). See `tools/trace/README.md`.

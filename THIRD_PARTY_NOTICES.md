@@ -7,7 +7,7 @@ their own licenses.
 
 | Component | License | How it is used |
 |---|---|---|
-| [PCERecomp](https://github.com/Fabiano-Gelain/PCERecomp) | MIT | The emulated console, the BIOS routines in C, the recompiler and the trace tools. Included as a Git submodule (`external/PCERecomp`) or a sibling folder; its own third-party notices are in its [THIRD_PARTY_NOTICES.md](https://github.com/Fabiano-Gelain/PCERecomp/blob/main/THIRD_PARTY_NOTICES.md). Its `tools/reference_trace/` (Geargrafx bridge, GPL-3.0) is a development tool and is not part of `YsRecomp.exe`. |
+| [PCERecomp](https://github.com/Fabiano-Gelain/PCERecomp) | MIT | The emulated console, the BIOS routines in C, the recompiler and the trace tools. Included as a Git submodule (`external/PCERecomp`) or a sibling folder; its own third-party notices are in its [THIRD_PARTY_NOTICES.md](https://github.com/Fabiano-Gelain/PCERecomp/blob/master/THIRD_PARTY_NOTICES.md). Its `tools/reference_trace/` (Geargrafx bridge, GPL-3.0) is a development tool and is not part of `YsRecomp.exe`. |
 | [SDL 3](https://github.com/libsdl-org/SDL) 3.2.30 | zlib | Window, graphics, input (including XInput controllers) and audio. Not in this repository: CMake downloads the release archive at the first build and links it statically into `YsRecomp.exe`. |
 | [stb_image](https://github.com/nothings/stb) 2.30 (bundled inside the SDL sources) | Public domain (or MIT, at your choice) | Decodes the launcher's JPG cover images (`runtime/app/launcher_image.c`). Used from the downloaded SDL sources, not copied here. |
 
@@ -21,10 +21,10 @@ their own licenses.
 
 ## Not included
 
-YsRecomp contains no ROM, disc image, BIOS image or code generated from them. The C code translated from the game is
-generated on the builder's machine from their own disc and is never committed. The only BIOS data included are the
-System Card's sound driver tables (`PCERecomp/runtime/bios/psg_tables.inc`, 2 KB of note periods, tempos, envelopes
-and waveforms), without which the chip music cannot sound as on the console. The options menu uses the game's 8x8
+This repository contains no ROM, disc image, BIOS image or code generated from them. The C code translated from the game
+is generated on the builder's machine from their own disc and is never committed; the release `.exe` is compiled from
+it. The only BIOS data included are the System Card's sound driver tables
+(`PCERecomp/runtime/bios/psg_tables.inc`, 2 KB of note periods, tempos, envelopes and waveforms), needed for the chip music to use the right instruments. The options menu uses the game's 8x8
 font and sound effects (`menu_font.bin`, `launcher_sfx.bin` next to the settings file): the program makes them from
 the player's own disc, and the release zip ships them ready so the menus work on the first run.
 

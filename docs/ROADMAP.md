@@ -1,35 +1,29 @@
 # Roadmap
 
-Each item is a verifiable milestone. Mark `[x]` only when its test passes. Finished milestones: one or two lines each in
-`docs/devlog.md` (what was done, what was found). Here: decisions, pending milestones in full, and a pointer per phase.
+What is left to do. Finished steps are in `docs/devlog.md`, with the same numbers. A step is marked `[x]` when its test
+passes.
 
-## Phases 0-7 — done
+Phases 0 to 9 are done: console and recompiler (0-4), CD-ROM² (5), Ys recompiled (6), no BIOS file (7), PC version (8)
+and publishing on GitHub (9).
 
-HuC6280 CPU, video, sound and input (1); disassembler (2); C generator (3); lockstep (4); CD-ROM² with the real BIOS,
-identical to Geargrafx (5); Ys recompiled (6); Ys without the BIOS file, routines rewritten in C and checked against the
-real ones (7). Details in `docs/devlog.md`.
+## Decisions that still apply
 
-## Phase 8 — PC version of Ys I & II — done (2026-10-18 to 2026-11-06)
+- Settings and saves stay next to `YsRecomp.exe`; nothing goes to AppData.
+- The options menu is in English and uses the game's look and font.
+- No save states, only the game's own save.
+- Esc opens the menu. "Quit" is inside it and asks for confirmation.
+- PC features (menu, volumes, scaling, controls, pacing) don't touch the simulated console, so the comparisons with
+  Geargrafx and the interpreter stay valid. The exceptions are noted in the session (`# menu`, `# dialog`).
+- What the PC version needs to know about the game is read from its code and RAM, not guessed from the picture.
+- PCERecomp stays generic, with nothing about Ys.
+- Both projects are MIT. `tools/reference_trace` in PCERecomp links Geargrafx, so it is GPL-3.
+- The release is built locally, since the generated C needs the disc. The zip includes the launcher images and the menu
+  font. ROMs, BIOS images and generated C never go to Git.
 
-User decisions that still hold:
+## Phase 8 leftovers (optional)
 
-- Settings and saves are **portable**: next to `YsRecomp.exe` (nothing in AppData).
-- Menu **in English**, with the **look and font of Ys itself** (read from the player's disc at run time; the package ships
-  `menu_font.bin`, see Phase 9).
-- **No save states**: only the game's own save.
-- **Esc opens the menu**; "Quit" is inside it and asks for confirmation.
-- Default display: **fill the screen keeping 4:3, sharp pixels**. Integer scale, bilinear filter and CRT are menu options.
-- Executable: **`YsRecomp.exe`**, with an Adol icon drawn by the user (`docs/Icone_novo.png`, outside Git;
-  `tools/package/make_icon.py`).
-- Rule for the whole PC version: nothing "PC-side" (menu, volume mixer, screen scale, controls, pacing) touches the
-  simulated console. The menu is drawn over the game image and the game is paused while it is open, so the usual tests
-  (traces, sessions against Geargrafx, lockstep) keep holding. Exceptions are noted in the session (`# menu`, `# dialog`).
-- Every game quirk is solved by reading the game (hooks, code, RAM), never by guessing from the image (lists 1-3 of
-  "guesses to replace", 8.69-8.88).
-
-### Optional, after publishing (3rd list of what is still guessed; full list in `docs/technical_notes.md`)
-
-Each needs research in the game's routines before programming:
+Things that are still guessed (full list in `docs/technical_notes.md`). Each one needs some digging in the game's routines
+first.
 
 - [ ] **8.89 — Adol's shape, direction and step from the game (equipment).** Today: the 36 frames compared in VRAM
       (`equip_frame_of`) and Adol normal/on ice by palette number (13/14). Research done (`ys_notes.md`, "How the game sets
@@ -47,54 +41,3 @@ Each needs research in the game's routines before programming:
       and GAME OVER text by the routine that writes the colors (`ys_fade.c`, `map_stray`); the area (file `$12`) that one
       session placed outside the disc map's spot (~300 instructions in the interpreter, `86:10E4`, session
       `20261102_202756`).
-
-## Phase 9 — Publish on GitHub (requested 2026-11-05)
-
-Two projects derived from the old `pce_recomp` repository:
-
-- **`PCERecomp`**: the recompilation tool (Python recompiler, console runtime: CPU, video, sound, CD, BIOS in C, checking
-  tools), generic, with nothing about Ys.
-- **`YsRecomp`**: the PC version of Ys Book I & II (disc map, hooks, crop, HUD, smooth motion, equipment, launcher,
-  package), using PCERecomp.
-
-User decisions (2026-11-06):
-
-- Names `PCERecomp` and `YsRecomp`, on the user's **personal** GitHub. The user authorized finishing Phase 9 without
-  interaction, so links use the `GITHUB_USER` placeholder (replace before publishing).
-- **MIT license on both** (Geargrafx was only consulted). `tools/reference_trace` (links Geargrafx) stays GPL-3 apart.
-- New folders `D:\Projetos\PCERecomp` and `D:\Projetos\YsRecomp`, fresh history; YsRecomp uses PCERecomp as a **Git
-  submodule** (`external/PCERecomp`; until published, CMake finds `..\PCERecomp` through `PCERECOMP_DIR`). **The AI does not
-  commit nor `git init`**: it gives the user the commands. The old repo `D:\Projetos\pce_recomp` is archived.
-- **`YsRecomp.exe` ships ready in the Releases** (the `.zip` from `build.ps1 -Package`), **with the launcher images** (made
-  by the user from the covers) **and the menu font** (`menu_font.bin`). The generated C only exists with the disc: the
-  Release is built on the user's computer, not in CI.
-- Go public: recorded sessions (`.txt`), saves (`.brm`), coverage, screenshots/GIFs on the page, third-party docs of
-  `docs/hardware` (with their origin), and the **launcher images** (`docs/*.jpg`, user decision 2026-11-06). Never: ROMs,
-  BIOS, generated C.
-- History: `docs/devlog.md` (English summary). The full Portuguese history and the old roadmap are kept locally in
-  `docs/pt/` (ignored by Git) and belong in the archived repo.
-- Pages: **README** in PCERecomp; **README + GitHub Pages site** in YsRecomp, the Ys one polished: all features (menu
-  options, Fill/Wide, HUD, smooth motion above 60 FPS, smooth fades, CRT, equipment on Adol, life bars, rewards, launcher,
-  no BIOS...) and the work done (static recompilation with lockstep against the interpreter and Geargrafx, disc map, BIOS
-  rewritten in C, "read it from the game" instead of guessing).
-- **After publishing, work continues in the new repos, in English** (code and docs; conversation with the user stays in
-  Portuguese).
-
-Steps (each ends with both folders building and the tests passing):
-
-- [x] **9.1 — Split into two folders.** 2026-11-06.
-- [x] **9.2 — Nothing about Ys in PCERecomp.** 2026-11-06.
-- [x] **9.3 — PCERecomp in English: runtime.** 2026-11-06.
-- [x] **9.4 — PCERecomp in English: tools and docs.** 2026-11-06.
-- [x] **9.5 — YsRecomp in English: runtime.** 2026-11-07.
-- [x] **9.6 — YsRecomp in English: tools, tests and game files.** 2026-11-07.
-- [x] **9.7 — YsRecomp docs in English** 2026-11-07 (`ys_notes.md`, `ys_bios.md`, `technical_notes.md`, `CLAUDE.md`, this roadmap,
-      `devlog.md`).
-- [x] **9.8 — Pages** 2026-11-07: README of PCERecomp; README and GitHub Pages site of YsRecomp with every option and the work done,
-      screenshots and GIFs made with `--screen-dump`.
-- [x] **9.9 — Final check and publishing** 2026-11-07: a clean copy of both folders builds and passes the tests; nothing forbidden in
-      Git (ROMs, BIOS, generated C); commands for the user to create the repositories, the submodule, the Release and Pages.
-
-## Out of scope for now
-
-- Dragon Slayer: The Legend of Heroes (dropped by the user on 2026-10-17; focus on Ys).

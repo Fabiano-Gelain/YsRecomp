@@ -1,6 +1,6 @@
 # Ys Book I & II — research notes
 
-Findings recorded so they don't have to be redone (Phase 8). BIOS routines used by Ys: see `docs/ys_bios.md`.
+How the game works inside, from reading its code and from tests. BIOS routines used by Ys: see `docs/ys_bios.md`.
 
 ## Font and windows
 - Ys **has no font of its own on the disc**: the letters come from the System Card's 12x12 font. The game reads the
@@ -159,12 +159,12 @@ Findings recorded so they don't have to be redone (Phase 8). BIOS routines used 
   `ys_windows_boxes` (`crop_set_windows`, 1 dot inward, as before); window sprites = those in the engine list marked in
   `wins.own`, found in the displayed table by **content** (the list may be late); masks (bit 7 of priority clear) that
   touch a window also come out around it. **Scene** = window without saved background (page 0: portraits 18,0 20x16;
-  Ys II full screens 2,0 36x16, which become a scene with the HUD, user's decision) **or** a window at the map edge /
+  Ys II full screens 2,0 36x16, which become a scene with the HUD, by choice) **or** a window at the map edge /
   larger than the strip (as before). After the page-0 window closes, the scene **holds until the fade-out** (or the
   screen stops being gameplay, the flash, or 600 frames). Measured over the 27 sessions: 344 scene ends, 263 already on
   black (darkened 7, 0 frames after the window), 81 during the fade (darkened 2, 10-11 frames after); none reached 600.
   347 starts: 312 on black and 35 visible (Ys II full screens appear at once). The old rule "the scene continues while
-  there is a window" (scene stuck ~1,000 frames) was removed. **Correction (user report, 2026-11-02)**: ending at the
+  there is a window" (scene stuck ~1,000 frames) was removed. **Correction (2026-11-02)**: ending at the
   1st fade step (darkened 2) made the switch from the whole map to the fill strip look like a zoom; now the scene only
   ends when the image is **fully black** (`darken` 7 and the smooth fade in 7 steps): in session `20261023_230635`, from
   5688 to 5708 (test `cena_retrato_ys`).
@@ -319,13 +319,13 @@ the hooks in `runtime/app/ys_fade.c`).
 - Relative to Geargrafx: chip ×0.678, CD music ×0.5, ADPCM ×0.684 (in CD games Mednafen lowers the chip; the
   "50%/43%" in its code are not relative to the chip). Math in `runtime/pce/mix.h`.
 
-## Buttons (game manual, supplied by the user on 2026-10-18)
+## Buttons (from the game manual)
 
 - D-pad: moves Adol and navigates menus.
 - I: selects, confirms and casts magic (Ys II). In the controls menu: "Confirm/Magic".
 - II: uses the equipped item and cancels/exits a menu or the inventory. "Cancel/Item".
 - SELECT: pauses and opens the command window. "Commands".
-- RUN: starts the game. "Start". (The user's recorded sessions also have RUN in the middle of gameplay; the manual
+- RUN: starts the game. "Start". (The recorded sessions also have RUN in the middle of gameplay; the manual
   doesn't say what it does there. Don't merge it with I: pressing I would send both.)
 
 ## Motion: scroll and sprites (measured 2026-10-18, for smooth motion)
@@ -617,7 +617,7 @@ Tests `actors_ys` and `actors_ys1`.
   doesn't use); all 15 colors equal (Adol all white or black): the equipment too; any other palette: Adol comes out as
   on the console. Checked with `--equip-log` over the 129 sessions (2,804,504 frames): Adol is the same in the 2,263,160
   frames in which he appears; no value the old approach knew changed; 16,571 frames differ only in values it deduced.
-- **Other forms and effects of Adol** (identified by the user, 2026-11-04; Adol comes out as on the console, as
+- **Other forms and effects of Adol** (2026-11-04; Adol comes out as on the console, as
   before): **blue monster with red hair** (the Ys II curse, ice town and Solomon temple scene, undone with the chalice;
   attribute $108D; session `20261031_195127`, frames 3658-9693) and **yellow monster** (the staff; attribute $108D,
   drawings `$E0`/`$E5`; session `20261103_232204`, up to frame 23401). When returning from the yellow one, normal Adol
@@ -661,7 +661,7 @@ Tests `actors_ys` and `actors_ys1`.
   - **In the game** (`equip.c`: `equip_ice_pose`, `equip_ice`): Adol is recognized by the drawing the engine requests
     and by the palette, not by the dots: the same rule with the equipment image. Piece colors: the game's by index; the
     others via `ice_top_color` (green +1) and `ice_reflect_color` (blue: green +3, red +1; red: red +2, green +1; green:
-    all three +1), our own choice imitating the game, approved by the user. Checked with `--equip-log` on the session:
+    all three +1), our own choice imitating the game. Checked with `--equip-log` on the session:
     11,272 frames, never more than 3 dots off the rule (the retouches). On certain edges the game itself hides the legs
     and the reflection with masks (e.g. frame 39934): the same in the window.
   - **Gap in Adol facing away**: in the standing back drawing the body ends on line 22 and the reflection starts on 24:
