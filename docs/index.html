@@ -3,187 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YsRecomp</title>
-<meta name="description" content="Ys Book I & II (TurboGrafx-CD) statically recompiled to C and running natively on Windows. No emulator, no BIOS file. Adds optional border crop, smooth scrolling above 60 FPS, CRT filters and an options menu.">
-<meta property="og:title" content="YsRecomp">
-<meta property="og:description" content="Ys Book I & II (TurboGrafx-CD) recompiled to run natively on Windows.">
+<title>Ys Book I &amp; II - PC Port</title>
+<meta name="description" content="A Windows port of Ys Book I & II (TurboGrafx-CD), made by statically recompiling the game's code to C. Runs from your own BIN/CUE, without a BIOS file, with optional widescreen crop, smooth scrolling and CRT filters.">
+<meta property="og:title" content="Ys Book I &amp; II - PC Port">
+<meta property="og:description" content="Ys Book I & II (TurboGrafx-CD) recompiled into a Windows program. Runs from your own BIN/CUE, no BIOS file needed.">
 <meta property="og:image" content="https://fabiano-gelain.github.io/YsRecomp/site/img/hero.png">
 <link rel="icon" type="image/png" href="site/img/icon64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #080b1d;
-  --bg-2: #0e1330;
-  --panel: #121939;
-  --panel-2: #182046;
+  --bg: #0a0d20;
   --line: #2a3466;
-  --text: #e6e8f2;
-  --muted: #a5abc8;
-  --gold: #e9b949;
-  --gold-2: #ffd77a;
-  --blue: #6f8dff;
-  --radius: 10px;
-  --max: 1120px;
-  --serif: "Cinzel", "Trajan Pro", Georgia, serif;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  --text: #e3e5ef;
+  --muted: #a3a9c4;
+  --gold: #e3b54a;
+  --link: #ffd77a;
+  --serif: "Cinzel", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 16px/1.6 var(--sans);
-  -webkit-font-smoothing: antialiased;
-}
-body::before {
-  content: "";
-  position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(1px 1px at 12% 18%, #fff8 50%, transparent 51%),
-    radial-gradient(1px 1px at 72% 9%, #fff6 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 38% 32%, #ffe9a888 50%, transparent 51%),
-    radial-gradient(1px 1px at 88% 41%, #fff5 50%, transparent 51%),
-    radial-gradient(1px 1px at 22% 63%, #fff4 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 61% 74%, #fff5 50%, transparent 51%),
-    radial-gradient(1px 1px at 93% 86%, #fff4 50%, transparent 51%),
-    radial-gradient(1px 1px at 5% 92%, #fff4 50%, transparent 51%),
-    radial-gradient(ellipse at 50% -10%, #23307a 0%, transparent 60%),
-    linear-gradient(180deg, #0a0e26 0%, #080b1d 60%, #0b0818 100%);
-}
-a { color: var(--gold-2); text-decoration: none; }
-a:hover { text-decoration: underline; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 var(--sans); }
+a { color: var(--link); }
 img { max-width: 100%; height: auto; display: block; }
 code, pre { font-family: var(--mono); font-size: 0.9em; }
-code { background: #ffffff12; padding: 0.1em 0.35em; border-radius: 4px; }
-pre {
-  background: #05071a; border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 16px 18px; overflow-x: auto; line-height: 1.5; color: #d9dcf0;
-}
+code { background: #ffffff12; padding: 0.1em 0.3em; border-radius: 3px; }
+pre { background: #05071a; border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; line-height: 1.5; }
 pre code { background: none; padding: 0; }
 pre .c { color: #7d86b3; }
 
-.wrap { max-width: var(--max); margin: 0 auto; padding: 0 16px; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 0 18px; }
 
-/* Navigation */
-header.top {
-  position: sticky; top: 0; z-index: 10;
-  background: #080b1dcc; backdrop-filter: blur(8px);
-  border-bottom: 1px solid #ffffff10;
-}
-header.top .wrap { display: flex; align-items: center; gap: 20px; height: 56px; }
-.brand { display: flex; align-items: center; gap: 10px; font: 700 18px/1 var(--serif); color: var(--gold); letter-spacing: 0.04em; }
-.brand img { width: 28px; height: 28px; image-rendering: pixelated; border-radius: 4px; }
-.brand:hover { text-decoration: none; }
-nav.links { display: flex; gap: 18px; margin-left: auto; font-size: 14px; }
-nav.links a { color: var(--muted); }
-nav.links a:hover { color: var(--text); text-decoration: none; }
-@media (max-width: 820px) { nav.links a:not(.keep) { display: none; } }
+header.top { border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
+.brand { display: flex; align-items: center; gap: 8px; font: 700 18px/1 var(--serif); color: var(--gold); text-decoration: none; }
+.brand img { width: 24px; height: 24px; image-rendering: pixelated; }
+header nav { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; font-size: 14px; }
+header nav a { color: var(--muted); text-decoration: none; }
+header nav a:hover { color: var(--text); }
 
-/* Buttons */
-.btn {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 11px 20px; border-radius: 8px; font-weight: 600; font-size: 15px;
-  border: 1px solid var(--gold); color: #1a1405; background: linear-gradient(180deg, var(--gold-2), var(--gold));
-}
-.btn:hover { text-decoration: none; filter: brightness(1.08); }
-.btn.ghost { background: transparent; color: var(--gold-2); }
+h1, h2 { font-family: var(--serif); color: var(--gold); font-weight: 700; line-height: 1.2; }
+h1 { font-size: clamp(28px, 4.5vw, 40px); margin: 36px 0 12px; }
+h2 { font-size: 26px; margin: 48px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 18px; margin: 30px 0 8px; }
+p, ul, ol { margin: 0 0 14px; }
+li { margin-bottom: 4px; }
+.muted { color: var(--muted); font-size: 14px; }
 
-/* Hero */
-.hero { padding: 56px 0 32px; text-align: center; }
-.hero h1 {
-  font: 700 clamp(32px, 4.8vw, 50px)/1.1 var(--serif); margin: 0 0 8px;
-  background: linear-gradient(180deg, var(--gold-2), var(--gold) 55%, #b27d1d);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  letter-spacing: 0.02em;
-}
-.hero .sub { font-size: clamp(17px, 2.2vw, 21px); color: var(--text); margin: 0 auto 6px; max-width: 760px; }
-.hero .sub2 { color: var(--muted); margin: 0 auto 26px; max-width: 720px; }
-.hero .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 36px; }
-.shot {
-  border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line);
-  box-shadow: 0 20px 60px #0009, 0 0 0 1px #000 inset; background: #000;
-}
-.hero .shot { max-width: 1000px; margin: 0 auto; }
-.hero .reqs { color: var(--muted); font-size: 14px; margin: 18px 0 0; }
+figure { margin: 18px 0 22px; }
+figure img { border: 1px solid var(--line); background: #000; }
+figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.pair { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; align-items: start; }
+.pair figure { margin: 0; }
+@media (max-width: 680px) { .pair { grid-template-columns: 1fr; } }
+.pair + p, .pair + h3 { margin-top: 18px; }
+.narrow { max-width: 402px; }
 
-/* Sections */
-section { padding: 64px 0; }
-section + section { border-top: 1px solid #ffffff0c; }
-h2 { font: 700 clamp(26px, 3.6vw, 36px)/1.2 var(--serif); color: var(--gold); margin: 0 0 10px; letter-spacing: 0.02em; }
-h3 { font-size: 18px; margin: 0 0 6px; color: var(--text); }
-.lead { color: var(--muted); max-width: 760px; margin: 0 0 32px; font-size: 17px; }
+.download { border: 1px solid var(--line); background: #ffffff06; padding: 4px 18px 6px; margin: 22px 0; }
+.download p:first-child { margin-top: 14px; }
 
-/* Feature grid */
-.grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-.card { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
-.card img { border-bottom: 1px solid var(--line); background: #000; }
-.card .body { padding: 16px 18px 18px; }
-.card p { margin: 0; color: var(--muted); font-size: 15px; }
-.more { margin-top: 28px; display: grid; gap: 10px 28px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); padding: 0; list-style: none; }
-.more li { padding-left: 18px; position: relative; color: var(--muted); font-size: 15px; }
-.more li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); }
-.more b { color: var(--text); font-weight: 600; }
-.gallery { margin-top: 34px; display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+table { border-collapse: collapse; font-size: 14px; margin: 0 0 14px; }
+th, td { text-align: left; padding: 5px 14px 5px 0; border-bottom: 1px solid #ffffff14; vertical-align: top; }
+th { color: var(--link); font-weight: 600; }
 
-/* Before / after */
-.ba { display: grid; gap: 22px; grid-template-columns: 0.82fr 1fr; align-items: start; }
-@media (max-width: 860px) { .ba { grid-template-columns: 1fr; } }
-figure { margin: 0; }
-figcaption { color: var(--muted); font-size: 14px; margin-top: 10px; }
-figcaption b { color: var(--text); }
-.tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; margin-right: 6px; }
-.tag.before { background: #ffffff14; color: var(--muted); }
-.tag.after { background: var(--gold); color: #1a1405; }
-.modes { margin-top: 26px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-.mode { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #ffffff05; font-size: 14px; color: var(--muted); }
-.mode b { display: block; color: var(--gold-2); font-size: 15px; margin-bottom: 2px; }
-
-/* Smooth motion */
-.split { display: grid; gap: 32px; grid-template-columns: 1.15fr 1fr; align-items: center; }
-@media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
-.rhythm { margin: 18px 0 8px; display: grid; gap: 10px; }
-.rhythm .row { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
-.steps { display: flex; gap: 4px; }
-.steps span { flex: 1; height: 26px; border-radius: 4px; background: #ffffff10; position: relative; display: flex; align-items: end; overflow: hidden; }
-.steps span i { display: block; width: 100%; background: var(--blue); }
-.steps.smooth span i { background: var(--gold); }
-.steps.smooth span em { color: #1a1405; text-shadow: none; top: 20%; }
-.steps span em { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 12px; color: #fff; text-shadow: 0 1px 2px #000; }
-.note { font-size: 14px; color: var(--muted); }
-
-/* How it was made */
-.pipeline { counter-reset: s; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); margin-bottom: 34px; }
-.pipeline li { list-style: none; counter-increment: s; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; position: relative; }
-.pipeline li::before { content: counter(s); position: absolute; top: -12px; left: 16px; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: #1a1405; font-weight: 700; font-size: 14px; display: grid; place-items: center; }
-.pipeline p { margin: 0; color: var(--muted); font-size: 15px; }
-.pipeline { padding: 0; }
-.about { background: linear-gradient(135deg, #1b2350, #121939); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; color: var(--muted); }
-.about b { color: var(--text); }
-.split figure { max-width: 402px; margin: 0 auto; }
-.grid > *, .ba > *, .split > *, .dl > *, .gallery > *, .more > *, .modes > *, .pipeline > * { min-width: 0; }
-@media (max-width: 420px) { .grid { grid-template-columns: 1fr; } .rhythm .row { grid-template-columns: 1fr; } }
-.pipeline { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
-@media (max-width: 640px) { .pipeline { grid-template-columns: 1fr; } }
-
-/* Download */
-.dl { display: grid; gap: 28px; grid-template-columns: 1fr 1fr; }
-@media (max-width: 860px) { .dl { grid-template-columns: 1fr; } }
-ol.howto { padding-left: 20px; margin: 0 0 22px; color: var(--muted); }
-ol.howto li { margin-bottom: 8px; }
-ol.howto b { color: var(--text); }
-table.keys { width: 100%; border-collapse: collapse; font-size: 14px; }
-table.keys th, table.keys td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #ffffff12; }
-table.keys th { color: var(--gold-2); font-weight: 600; }
-table.keys td { color: var(--muted); }
-table.keys td:first-child { color: var(--text); }
-
-footer { padding: 40px 0 56px; border-top: 1px solid #ffffff0c; color: var(--muted); font-size: 14px; }
-footer p { margin: 0 0 10px; max-width: 860px; }
-footer .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+footer { margin-top: 56px; padding: 22px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+footer p { margin: 0 0 10px; }
 </style>
 </head>
 <body>
@@ -191,253 +77,269 @@ footer .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; 
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#"><img src="site/img/icon64.png" alt="">YsRecomp</a>
-    <nav class="links">
+    <nav>
+      <a href="#download">Download</a>
       <a href="#features">Features</a>
-      <a href="#before-after">Before / after</a>
-      <a href="#smooth">Smooth motion</a>
       <a href="#how">How it works</a>
-      <a href="#build">Build</a>
-      <a class="keep" href="#download">Download</a>
+      <a href="#build">Building</a>
+      <a href="https://github.com/Fabiano-Gelain/YsRecomp">GitHub</a>
     </nav>
   </div>
 </header>
 
-<main>
-<section class="hero">
-  <div class="wrap">
-    <h1>Ys Book I &amp; II, recompiled for PC</h1>
-    <p class="sub">A static recompilation of the 1989 TurboGrafx-CD version: the game's code translated to C and
-      built as a Windows program.</p>
-    <p class="sub2">It runs from your own bin/cue and doesn't need a BIOS file. There are some
-      optional extras: border crop for 16:9, smooth scrolling above 60 FPS, CRT filters and an options menu.</p>
-    <div class="cta">
-      <a class="btn" href="https://github.com/Fabiano-Gelain/YsRecomp/releases/download/v1.2/YsRecomp.zip">Download 1.2 (Windows)</a>
-      <a class="btn ghost" href="https://github.com/Fabiano-Gelain/YsRecomp">Source code</a>
-    </div>
-    <div class="shot"><img src="site/img/hero.png" width="1280" height="720" alt="Ys II village on a 16:9 screen with the Fill crop and the new status bar"></div>
-    <p class="reqs">Windows 10 or 11, 64-bit. Keyboard or controller. You need your own copy of the game.</p>
-  </div>
-</section>
+<main class="wrap">
 
-<section id="features">
-  <div class="wrap">
-    <h2>Features</h2>
-    <p class="lead">The game itself runs unchanged, except for instant dialog. The rest is drawn on top of it,
-      and the extras can be turned off in the options menu.</p>
+<h1>Ys Book I &amp; II - PC Port</h1>
 
-    <div class="grid">
-      <article class="card">
-        <img src="site/img/launcher.png" width="1280" height="720" alt="Launcher with the covers of Ys I & II, Ys III and Ys IV" loading="lazy">
-        <div class="body"><h3>Launcher</h3>
-          <p>Starfield background, the game's 8x8 font and sound effects, and covers for the three PC Engine Ys games.
-            Only Book I &amp; II actually runs.</p></div>
-      </article>
-      <article class="card">
-        <img src="site/img/options.png" width="1280" height="720" alt="Options menu over the game, Audio page open" loading="lazy">
-        <div class="body"><h3>Options menu</h3>
-          <p>Esc or the controller's Menu button. It copies the look of the game's SELECT menu, using the font loaded
-            from your disc. The game pauses while it's open; the music keeps going.</p></div>
-      </article>
-      <article class="card">
-        <img src="site/img/battle.png" width="1280" height="720" alt="Enemy health bar and +1 EXP +90 GOLD popup in a Ys II canal" loading="lazy">
-        <div class="body"><h3>Enemy HP bars and EXP/GOLD popups</h3>
-          <p>A small HP bar over the enemy you hit, and "+EXP / +GOLD" where it dies. The numbers are read from the game's
-            memory and its reward routine.</p></div>
-      </article>
-      <article class="card">
-        <img src="site/img/equipment.png" width="1280" height="720" alt="Adol close-up with and without the visible equipment option" loading="lazy">
-        <div class="body"><h3>Visible equipment</h3>
-          <p>Adol's map sprite shows the sword, shield and armor you have equipped, including
-            in the ice reflection in Darm Tower. The original sprite never changes. Left: original, right:
-            option on.</p></div>
-      </article>
-      <article class="card">
-        <img src="site/img/dialog.png" width="1280" height="720" alt="Ys I hospital conversation with the portrait window" loading="lazy">
-        <div class="body"><h3>Cutscenes and windows with the crop on</h3>
-          <p>In Fill mode, portrait scenes are shown whole with the status bar below, and the talk, shop and menu
-            windows are drawn at 3/4 scale so they fit. Instant dialog prints each text at once instead of typing it
-            out.</p></div>
-      </article>
-      <article class="card">
-        <img src="site/img/crt.png" width="1280" height="720" alt="Close-up of the CRT shadow mask effect" loading="lazy">
-        <div class="body"><h3>CRT effects</h3>
-          <p>Scanlines, Lines+mask, Slot mask, Shadow mask, Glow, Glow+mask and Glow+slot, each in Normal or Bright.
-            The mask
-            is sized to your screen resolution. The effect covers the HUD and the menus too.</p></div>
-      </article>
-    </div>
+<p>YsRecomp is a Windows port of <i>Ys Book I &amp; II</i> for the TurboGrafx-CD (1989), made by static recompilation.
+  The game's HuC6280 code was translated to C and compiled into a regular PC program, with the console's video, sound
+  and CD drive simulated around it. The game is loaded from a BIN/CUE image of your own disc, and no System Card BIOS
+  file is needed.</p>
 
-    <ul class="more">
-      <li><b>No BIOS file.</b> The 43 System Card routines the game calls were rewritten in C. The chip music uses the System Card's own instrument tables (2 KB, included).</li>
-      <li><b>Smooth fades.</b> The game's 7 brightness steps are blended instead of jumping from one to the next.</li>
-      <li><b>Display.</b> Fullscreen or window, resolution, refresh rate, V-Sync on or off for G-Sync/FreeSync, window size.</li>
-      <li><b>Image.</b> Sharp or smooth filter, integer scale, TV (8:7), square or stretched pixels.</li>
-      <li><b>HUD background.</b> Black or one of 14 dark gradients that go with the gold status bar.</li>
-      <li><b>Sound.</b> Chip music as on the console (checked against the real BIOS and Mednafen); separate volumes for CD music, chip music, effects and voices; an optional chip filter that removes the harsh hiss on high notes.</li>
-      <li><b>Controls.</b> XInput and other controllers, remappable keys and buttons, two controller layouts.</li>
-      <li><b>Skip intro</b> straight to the title menu, and <b>pause in background</b> when the window loses focus.</li>
-      <li><b>Portable.</b> Settings and saves stay in the program's folder; nothing goes to AppData.</li>
-    </ul>
+<p>There are also some optional extras on top of the original game, like a border crop for 16:9, smoother scrolling on high refresh rate monitors, CRT filters and an options menu.</p>
 
-    <div class="gallery">
-      <figure><div class="shot"><img src="site/img/ys1_town.png" width="1280" height="720" alt="Ys I: the town of Minea in Fill mode" loading="lazy"></div>
-        <figcaption>Ys I: the town of Minea.</figcaption></figure>
-      <figure><div class="shot"><img src="site/img/darm_tower.png" width="1280" height="720" alt="Ys I: the top of Darm Tower" loading="lazy"></div>
-        <figcaption>Ys I: the top of Darm Tower.</figcaption></figure>
-    </div>
-  </div>
-</section>
+<figure>
+  <img src="site/img/hero.png" width="1280" height="720" alt="Ys II village on a 16:9 screen with the Fill crop and the new status bar">
+  <figcaption>Ys II with the Fill crop and the new status bar.</figcaption>
+</figure>
 
-<section id="before-after">
-  <div class="wrap">
-    <h2>Before and after</h2>
-    <p class="lead">On the console the map sits inside a decorated frame with the status panel underneath. You can
-      keep that, or remove the frame and use a smaller status bar, so the map fills a 16:9 screen. Both pictures below
-      are the same game frame.</p>
-    <div class="ba">
-      <figure>
-        <div class="shot"><img src="site/img/before.png" width="1280" height="960" alt="The original 256x224 picture with the game's frame and status panel" loading="lazy"></div>
-        <figcaption><span class="tag before">Original</span>The game's own 256x224 picture: frame and panel, 4:3.</figcaption>
-      </figure>
-      <figure>
-        <div class="shot"><img src="site/img/hero.png" width="1280" height="720" alt="The same moment in Fill mode on a 16:9 screen" loading="lazy"></div>
-        <figcaption><span class="tag after">Fill</span>Frame removed, map filling 16:9, new status bar: H.P with its maximum, M.P, NEXT and GOLD.</figcaption>
-      </figure>
-    </div>
-    <div class="modes">
-      <div class="mode"><b>Original</b>The game's frame and status panel, as on the TV.</div>
-      <div class="mode"><b>Full</b>No frame; the game's status panel stays below the map.</div>
-      <div class="mode"><b>Compact</b>The whole map, with the smaller status bar below it.</div>
-      <div class="mode"><b>Wide</b>Between Compact and Fill: crops half as much as Fill.</div>
-      <div class="mode"><b>Fill</b>Crops the map as needed to fill a 16:9 screen.</div>
-    </div>
-  </div>
-</section>
+<div class="download">
+  <p>The game is not included. You need your own copy of <i>Ys Book I &amp; II</i> (USA) as a BIN/CUE image.</p>
+</div>
 
-<section id="smooth">
-  <div class="wrap split">
-    <div>
-      <h2>Smooth motion</h2>
-      <p>Ys runs at 60 frames per second, but the camera scrolls 2, 2, 2, 2 and then 0 pixels, so walking has a slight
-        judder. YsRecomp reads the camera and every character's position from the game's tables and interpolates
-        between them on the GPU, at your monitor's refresh rate (120, 144, 180 Hz or more).</p>
-      <div class="rhythm" aria-hidden="true">
-        <div class="row">Original (px/frame)
-          <div class="steps"><span><i style="height:100%"></i><em>2</em></span><span><i style="height:100%"></i><em>2</em></span><span><i style="height:100%"></i><em>2</em></span><span><i style="height:100%"></i><em>2</em></span><span><i style="height:0"></i><em>0</em></span><span><i style="height:100%"></i><em>2</em></span><span><i style="height:100%"></i><em>2</em></span><span><i style="height:100%"></i><em>2</em></span><span><i style="height:100%"></i><em>2</em></span><span><i style="height:0"></i><em>0</em></span></div></div>
-        <div class="row">Smooth motion
-          <div class="steps smooth"><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span><span><i style="height:80%"></i><em>1.6</em></span></div></div>
-      </div>
-      <p class="note">Only the drawing changes, not the game logic. It adds about 1/60 s of input lag. Turn the option off to get the original 60 fps.</p>
-    </div>
-    <figure>
-      <div class="shot"><img src="site/img/smooth_motion.webp" width="400" height="454" alt="Side by side at half speed: the original scrolling rhythm and smooth motion" loading="lazy"></div>
-      <figcaption>Ys I, walking through the field, shown at half speed. <b>Top:</b> original rhythm.
-        <b>Bottom:</b> smooth motion.</figcaption>
-    </figure>
-  </div>
-</section>
+<h2 id="download">Download</h2>
 
-<section id="how">
-  <div class="wrap">
-    <h2>How it works</h2>
-    <p class="lead">The game's HuC6280 machine code is translated to C ahead
-      of time and compiled into the program, with a simulated PC Engine (video, sound, CD drive) around it.</p>
-    <ol class="pipeline">
-      <li><h3>Map the disc</h3><p>The game loads its code off the CD in lots of pieces. A disc map
-        describes its file table and loader, so the recompiler knows where all the code is.</p></li>
-      <li><h3>Translate to C</h3><p>Each HuC6280 instruction becomes C that calls the same routine the interpreter
-        uses. Code the
-        recompiler didn't find runs in the interpreter (about 0.001% in long sessions).</p></li>
-      <li><h3>Check in lockstep</h3><p>The recompiled code runs alongside the interpreter and both are compared after
-        every instruction. The interpreter itself was compared with the Geargrafx emulator frame by frame and audio
-        sample by sample.</p></li>
-      <li><h3>Replace the BIOS</h3><p>The System Card routines the game calls were rewritten in C and compared
-        with the real BIOS on the calls made in recorded sessions. The sound driver tables are copied from the
-        console, so the instruments sound the same.</p></li>
-      <li><h3>Add the PC extras</h3><p>They read the game's state from its code and memory (windows, camera,
-        actors, fades, status panel, rewards) and draw over the picture.</p></li>
-    </ol>
-    <div class="about"><b>About the code.</b> It was written with AI. I set the goals, played both games start to finish without a
-      BIOS file, recorded the sessions and reported the bugs. Those sessions are replayed as regression tests. The recompiler and the simulated
-      console are a separate project, <a href="https://github.com/Fabiano-Gelain/PCERecomp">PCERecomp</a>; the
-      <a href="https://github.com/Fabiano-Gelain/YsRecomp/blob/master/docs/devlog.md">devlog</a> has the full
-      history.</div>
-  </div>
-</section>
+<p>The current version is 1.2:
+  <a href="https://github.com/Fabiano-Gelain/YsRecomp/releases/download/v1.2/YsRecomp.zip"><b>YsRecomp.zip</b></a>.
+  It runs on Windows 10 or 11, 64-bit. There is no installer, just unzip it anywhere. Older versions are on the
+  <a href="https://github.com/Fabiano-Gelain/YsRecomp/releases">Releases</a> page.</p>
 
-<section id="download">
-  <div class="wrap dl">
-    <div>
-      <h2>Download and play</h2>
-      <ol class="howto">
-        <li>Download <a href="https://github.com/Fabiano-Gelain/YsRecomp/releases/download/v1.2/YsRecomp.zip"><b>YsRecomp.zip</b></a>
-          (version 1.2) and unzip it anywhere. Nothing to install.</li>
-        <li>Make a BIN/CUE image of <b>Ys Book I &amp; II (USA)</b> from your own disc: one .cue and its .bin files in
-          one folder.</li>
-        <li>Run <b>YsRecomp.exe</b> and pick that folder. It checks the disc and tells you if a file is missing or
-          it's a different version.</li>
-        <li>Press Run (Enter) in the launcher. Esc opens the options at any time.</li>
-      </ol>
-      <p class="note">Windows 10 or 11, 64-bit. The game is not included: you need your own copy.</p>
-      <p class="note"><b>New in 1.2:</b> the chip music instruments now sound as on the console (some songs, like the
-        shop's and the fortune teller's, had different instruments). Updating: unzip over the old folder (settings and
-        saves are kept); coming from 1.0, also set Options &gt; Audio &gt; Chip filter to Off. <a href="https://github.com/Fabiano-Gelain/YsRecomp/releases/tag/v1.2">Release
-        notes</a> &middot; <a href="https://github.com/Fabiano-Gelain/YsRecomp/releases">All versions</a></p>
-      <p><a class="btn" href="https://github.com/Fabiano-Gelain/YsRecomp/releases/download/v1.2/YsRecomp.zip">Download YsRecomp 1.2</a></p>
-    </div>
-    <div>
-      <h3>Controls</h3>
-      <table class="keys">
-        <tr><th></th><th>Keyboard</th><th>Controller</th></tr>
-        <tr><td>D-pad</td><td>Arrow keys</td><td>D-pad</td></tr>
-        <tr><td>Button I</td><td>X</td><td>A</td></tr>
-        <tr><td>Button II</td><td>Z</td><td>B</td></tr>
-        <tr><td>Select</td><td>Space</td><td>Y</td></tr>
-        <tr><td>Run</td><td>Enter</td><td>X</td></tr>
-        <tr><td>Options menu</td><td>Esc</td><td>Menu</td></tr>
-        <tr><td>Fullscreen</td><td>Alt+Enter</td><td></td></tr>
-      </table>
-      <p class="note">Keys and buttons can be changed in Options &gt; Controls.</p>
-    </div>
-  </div>
-</section>
+<p>You need a BIN/CUE image of <b>Ys Book I &amp; II (USA)</b>, with the <code>.cue</code> and all of its
+  <code>.bin</code> files in the same folder (the Redump set is one <code>.cue</code> and 43 tracks). Run
+  <code>YsRecomp.exe</code> and select that folder when it asks. The disc is checked first, and you get a message if a
+  track is missing or if it's a different version of the game.</p>
 
-<section id="build">
-  <div class="wrap">
-    <h2>Build from source</h2>
-    <p class="lead">The game's C code is generated on your machine from your own disc, and the build and tests also
-      need your own dump of the System Card 2.0 BIOS. Neither is in the repository. You need Visual Studio 2022 Build Tools
-      and Python 3.14; SDL3 is downloaded by CMake.</p>
+<p>The launcher opens after that. Run (Enter) starts the game and Select (Space) opens the options menu, which is also on Esc during the game.</p>
+
+<p><b>New in 1.2:</b> the chip music instruments now match the console. A few songs, like the shop and the fortune
+  teller music, were playing with the wrong instruments
+  (see the <a href="https://github.com/Fabiano-Gelain/YsRecomp/releases/tag/v1.2">release notes</a>).</p>
+
+<p>To update, unzip the new version over the old folder. Settings and saves are kept. If you're coming from 1.0, also
+  set Options &gt; Audio &gt; Chip filter back to Off.</p>
+
+<table>
+  <tr><th></th><th>Keyboard</th><th>Controller</th></tr>
+  <tr><td>D-pad</td><td>Arrow keys</td><td>D-pad</td></tr>
+  <tr><td>Button I</td><td>X</td><td>A</td></tr>
+  <tr><td>Button II</td><td>Z</td><td>B</td></tr>
+  <tr><td>Select</td><td>Space</td><td>Y</td></tr>
+  <tr><td>Run</td><td>Enter</td><td>X</td></tr>
+  <tr><td>Options menu</td><td>Esc</td><td>Menu</td></tr>
+  <tr><td>Fullscreen</td><td>Alt+Enter</td><td></td></tr>
+</table>
+
+<p>Keys and buttons can be changed in Options &gt; Controls. The zip includes a
+  <a href="https://github.com/Fabiano-Gelain/YsRecomp/blob/master/package/README.txt">readme</a> that goes through
+  every option, with some troubleshooting at the end.</p>
+
+<h2 id="features">Features</h2>
+
+<p>The game itself runs the same as on the console. The extras below only change what is drawn on top of it, except for
+  Instant dialog. Everything can be turned off in the options menu.</p>
+
+<h3>Picture</h3>
+
+<p>On the console, the map is inside a decorated frame, with the status panel below it. The Crop setting has five
+  modes:</p>
+
+<ul>
+  <li><b>Original</b> keeps the frame and the panel.</li>
+  <li><b>Full</b> removes the frame and keeps the game's panel.</li>
+  <li><b>Compact</b> shows the whole map with a smaller status bar instead of the panel (H.P and its maximum, M.P in
+    Ys II, NEXT and GOLD).</li>
+  <li><b>Wide</b> crops half as much as Fill.</li>
+  <li><b>Fill</b> crops the map to fill a 16:9 screen. Talk, shop and menu windows are drawn at 3/4 size here so they
+    still fit.</li>
+</ul>
+
+<div class="pair">
+  <figure>
+    <img src="site/img/before.png" width="1280" height="960" alt="The original 256x224 picture with the game's frame and status panel" loading="lazy">
+    <figcaption>Original: the game's 256x224 picture, 4:3.</figcaption>
+  </figure>
+  <figure>
+    <img src="site/img/hero.png" width="1280" height="720" alt="The same moment in Fill mode on a 16:9 screen" loading="lazy">
+    <figcaption>The same frame with the Fill crop and the new status bar.</figcaption>
+  </figure>
+</div>
+
+<p>The empty area around the status bar can be black or one of 14 dark gradients. In Fill mode, portrait scenes are
+  still shown whole, with the status bar below them.</p>
+
+<figure>
+  <img src="site/img/dialog.png" width="1280" height="720" alt="Ys I hospital conversation with the portrait window" loading="lazy">
+  <figcaption>A portrait scene in Ys I with the Fill crop on.</figcaption>
+</figure>
+
+<p>Ys runs at 60 frames per second, but the camera scrolls 2, 2, 2, 2 and then 0 pixels per frame, so walking has a
+  slight stutter. With Smooth motion on (the default), the camera and character positions are read from the game's
+  memory, and the frames in between are drawn on the GPU at your monitor's refresh rate (120, 144, 180 Hz or more).
+  The game logic still runs at 60 steps per second. It adds about 1/60 s of input lag. Turning the option off gives
+  the original 60 fps picture.</p>
+
+<p>Smooth fades blends the 7 brightness levels the game steps through when fading, instead of jumping from one to the next.</p>
+
+<figure class="narrow">
+  <img src="site/img/smooth_motion.webp" width="400" height="454" alt="Side by side at half speed: the original scrolling rhythm and smooth motion" loading="lazy">
+  <figcaption>Walking through a field in Ys I, at half speed. Top: original. Bottom: smooth motion.</figcaption>
+</figure>
+
+<p>There are seven CRT filters (Scanlines, Lines+mask, Slot mask, Shadow mask, Glow, Glow+mask, Glow+slot), each with
+  a Normal and a Bright version. The mask is sized to your screen resolution. You can also pick sharp or smooth
+  scaling, integer scale, and TV (8:7), square or stretched pixels. The status bar and the menus get the same filters
+  as the game.</p>
+
+<p>Display options: fullscreen or window, resolution, refresh rate, window size, and V-Sync on or off (off is for
+  G-Sync/FreeSync).</p>
+
+<figure>
+  <img src="site/img/crt.png" width="1280" height="720" alt="Close-up of the CRT shadow mask effect" loading="lazy">
+  <figcaption>Close-up of the Shadow mask filter.</figcaption>
+</figure>
+
+<h3>Game</h3>
+
+<ul>
+  <li>Visible equipment. Adol's sprite on the map shows the sword, shield and armor he has equipped, also in his
+    reflection on the ice floor in Darm Tower. In the original game the sprite never changes.</li>
+  <li>Enemy HP bars, shown over an enemy for 3 seconds after you hit it.</li>
+  <li>"+EXP" and "+GOLD" popups where an enemy dies. The values come from the game's own reward routine.</li>
+  <li>Instant dialog. The few texts that the game types out letter by letter appear all at once.</li>
+  <li>Skip intro, to go straight to the title menu. Intro scenes can also be skipped one by one with Enter/A.</li>
+  <li>Pause in background, when the window loses focus.</li>
+</ul>
+
+<div class="pair">
+  <figure>
+    <img src="site/img/equipment.png" width="1280" height="720" alt="Adol close-up with and without the visible equipment option" loading="lazy">
+    <figcaption>Visible equipment. Left: original, right: option on.</figcaption>
+  </figure>
+  <figure>
+    <img src="site/img/battle.png" width="1280" height="720" alt="Enemy health bar and +1 EXP +90 GOLD popup in a Ys II canal" loading="lazy">
+    <figcaption>Enemy HP bar and reward popup in Ys II.</figcaption>
+  </figure>
+</div>
+
+<h3>Sound and controls</h3>
+
+<p>The chip music uses the System Card's own instrument tables, so it sounds like the console (checked against the
+  real BIOS and Mednafen). CD music, chip music, sound effects and voices have their own volume, plus a master volume.
+  The chip filter (off by default) removes the hiss that the sound chip makes on high notes.</p>
+
+<p>Keyboard, XInput and other controllers work, with remappable buttons and two controller layouts.</p>
+
+<h3>Launcher and options menu</h3>
+
+<p>The launcher shows the covers of the three PC Engine Ys games, but only Book I &amp; II can be played. It uses the
+  game's 8x8 font and sound effects, which are read from your disc. The options menu (Esc, or Menu on a controller) looks like the game's own SELECT menu. The game is paused while it's open, but the music keeps playing.</p>
+
+<p>Settings are saved in <code>YsRecomp.ini</code> and saves go in <code>saves\</code>, both in the program's folder
+  (nothing goes to AppData).</p>
+
+<div class="pair">
+  <figure>
+    <img src="site/img/launcher.png" width="1280" height="720" alt="Launcher with the covers of Ys I & II, Ys III and Ys IV" loading="lazy">
+    <figcaption>The launcher.</figcaption>
+  </figure>
+  <figure>
+    <img src="site/img/options.png" width="1280" height="720" alt="Options menu over the game, Audio page open" loading="lazy">
+    <figcaption>The options menu, Audio page.</figcaption>
+  </figure>
+</div>
+
+<div class="pair">
+  <figure>
+    <img src="site/img/ys1_town.png" width="1280" height="720" alt="Ys I: the town of Minea in Fill mode" loading="lazy">
+    <figcaption>Ys I, the town of Minea.</figcaption>
+  </figure>
+  <figure>
+    <img src="site/img/darm_tower.png" width="1280" height="720" alt="Ys I: the top of Darm Tower" loading="lazy">
+    <figcaption>Ys I, the top of Darm Tower.</figcaption>
+  </figure>
+</div>
+
+<h2 id="how">How it works</h2>
+
+<p>The game's HuC6280 machine code is translated to C ahead of time and compiled into the program. Around it runs a
+  simulated PC Engine (video, sound and CD drive) from
+  <a href="https://github.com/Fabiano-Gelain/PCERecomp">PCERecomp</a>, a separate project that also has the recompiler. This repository
+  has the Ys-specific parts: the disc map, the code that reads the game's state, and the PC program.</p>
+
+<p>The game doesn't keep all of its code in one place. It loads code from the CD into RAM in many small pieces as you play. The disc map (<a href="https://github.com/Fabiano-Gelain/YsRecomp/blob/master/games/ys/disc.toml">games/ys/disc.toml</a>)
+  describes the game's file table and loader, so the recompiler can find all of that code and knows where each piece
+  goes in RAM.</p>
+
+<p>Each HuC6280 instruction is turned into C that calls the same routine the interpreter uses for it. If the game runs
+  code that the recompiler didn't find, the interpreter runs it instead. In long sessions this is about 0.001% of the
+  instructions.</p>
+
+<p>For testing, the interpreter was first compared against the Geargrafx emulator (CPU trace, picture and sound). Then
+  the recompiled code was run in lockstep with the interpreter, comparing the CPU state after every instruction and
+  the memory, picture and sound after every frame. Both games were played start to finish without a BIOS file, and
+  those recorded sessions are replayed as regression tests.</p>
+
+<p>The 43 System Card routines that the game calls were rewritten in C and compared with the real BIOS on the calls
+  made in those sessions. The sound driver's tables (note periods, tempos, envelopes and waveforms) are copied from the
+  System Card. Before 1.2 they were approximated, and some instruments sounded wrong.</p>
+
+<p>The PC extras hook into the game's code and read its memory (windows, camera, characters, fades, status panel,
+  rewards), then draw over the picture. They don't change the simulated console, with two exceptions: Instant dialog,
+  and the chip music that keeps playing while the options menu is open. Both are written into the recorded sessions so
+  they replay the same way. The few things that are still guessed instead of read from the game are listed in
+  <a href="https://github.com/Fabiano-Gelain/YsRecomp/blob/master/docs/technical_notes.md">docs/technical_notes.md</a>.</p>
+
+<h2 id="build">Building from source</h2>
+
+<p>The game's C code is not in the repository. It is generated on your machine from your own disc. Building and testing also need a dump of the System Card 2.0 BIOS, but the finished program doesn't use it.</p>
+
+<p>Requirements: Windows 10/11 64-bit, Visual Studio 2022 Build Tools (MSVC) and Python 3.14. CMake comes with the
+  Build Tools and <code>build.ps1</code> finds it. SDL3 is downloaded by CMake on the first build.</p>
+
 <pre><code>git clone --recursive https://github.com/Fabiano-Gelain/YsRecomp.git
 cd YsRecomp
-<span class="c"># your own files in roms\ :</span>
-<span class="c">#   Ys Book I &amp; II (USA).cue + its .bin tracks</span>
-<span class="c">#   [BIOS] TurboGrafx CD System Card (USA) (v2.0).pce</span>
-.\build.ps1            <span class="c"># first build generates the game's C (~12 min)</span>
-.\build.ps1 -Test      <span class="c"># quick tests</span>
-.\build.ps1 -Package   <span class="c"># player package in dist\</span></code></pre>
-    <p class="note">More in the <a href="https://github.com/Fabiano-Gelain/YsRecomp#readme">README</a> and the
-      <a href="https://github.com/Fabiano-Gelain/YsRecomp/blob/master/docs/development.md">development notes</a>.</p>
-  </div>
-</section>
+<span class="c"># put your files in roms\ (never committed):</span>
+<span class="c">#   roms\Ys Book I &amp; II (USA).cue  (+ its .bin tracks)</span>
+<span class="c">#   roms\[BIOS] TurboGrafx CD System Card (USA) (v2.0).pce</span>
+.\build.ps1            <span class="c"># build (Release, in build\); the first build generates the game's C (~12 min)</span>
+.\build.ps1 -Test      <span class="c"># quick tests (~20 s)</span>
+.\build.ps1 -TestAll   <span class="c"># all tests</span>
+.\build.ps1 -Package   <span class="c"># player package in dist\YsRecomp\ and dist\YsRecomp.zip</span></code></pre>
+
+<p>PCERecomp is taken from <code>external/PCERecomp</code> (the submodule) or from a <code>..\PCERecomp</code> folder
+  next to this one. Use <code>-DPCERECOMP_DIR=</code> to point somewhere else. Tests, recorded sessions and the other
+  developer options are covered in
+  <a href="https://github.com/Fabiano-Gelain/YsRecomp/blob/master/docs/development.md">docs/development.md</a>.</p>
+
 </main>
 
 <footer>
   <div class="wrap">
-    <div class="links">
-      <a href="https://github.com/Fabiano-Gelain/YsRecomp">YsRecomp on GitHub</a>
-      <a href="https://github.com/Fabiano-Gelain/PCERecomp">PCERecomp</a>
-      <a href="https://github.com/Fabiano-Gelain/YsRecomp/blob/master/docs/devlog.md">Development log</a>
-      <a href="https://github.com/Fabiano-Gelain/YsRecomp/blob/master/THIRD_PARTY_NOTICES.md">Third-party notices</a>
-    </div>
-    <p>YsRecomp is an unofficial fan project, released under the MIT License. The
-      repository has no ROM, disc image, BIOS image or code generated from them; the only BIOS data are the System Card's
-      sound driver tables (2 KB). Use it only with a copy of the game you own.</p>
-    <p><i>Ys</i> is a trademark of Nihon Falcom Corporation. PC Engine, TurboGrafx-16 and TurboGrafx-CD are trademarks of
-      their respective owners. This project is not affiliated with or endorsed by them. Screenshots are of YsRecomp
-      running the game; the launcher's cover images are the author's artwork based on the official covers.</p>
-    <p>Built with <a href="https://github.com/libsdl-org/SDL">SDL3</a>. Hardware behavior was checked against the
-      <a href="https://github.com/drhelius/Geargrafx">Geargrafx</a> emulator.</p>
+    <p><a href="https://github.com/Fabiano-Gelain/YsRecomp">YsRecomp on GitHub</a> &middot;
+      <a href="https://github.com/Fabiano-Gelain/PCERecomp">PCERecomp</a> &middot;
+      <a href="https://github.com/Fabiano-Gelain/YsRecomp/blob/master/docs/devlog.md">Devlog</a> &middot;
+      <a href="https://github.com/Fabiano-Gelain/YsRecomp/blob/master/THIRD_PARTY_NOTICES.md">Third-party notices</a></p>
+    <p>This repository has no ROM, disc image, BIOS image or code generated from them. The release zip has the compiled
+      program, which includes the translated game code, but no disc or BIOS image. The only BIOS data included are the
+      System Card's sound driver tables (2 KB). The menus use the game's font and sound effects. The program extracts
+      them from your disc, and the release zip also includes them so the menus work on the first run. Only use
+      YsRecomp with a copy of the game that you own.</p>
+    <p><i>Ys</i> is a trademark of Nihon Falcom Corporation. PC Engine, TurboGrafx-16 and TurboGrafx-CD are trademarks
+      of their respective owners. This is an unofficial fan project and is not affiliated with or endorsed by them.
+      The screenshots show YsRecomp running the game. The launcher's cover images are the author's artwork based on
+      the official covers.</p>
+    <p>YsRecomp is released under the MIT License. Third-party components (PCERecomp, SDL3, stb_image) and the images
+      are listed in the <a href="https://github.com/Fabiano-Gelain/YsRecomp/blob/master/THIRD_PARTY_NOTICES.md">third-party notices</a>.</p>
   </div>
 </footer>
 </body>
